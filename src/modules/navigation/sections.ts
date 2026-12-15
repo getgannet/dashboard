@@ -86,6 +86,7 @@ export type NavPermissions = Partial<
     | "edr"
     | "idp"
     | "event_streaming"
+    | "traffic_events"
     | "agent_network.providers"
     | "agent_network.policies"
     | "agent_network.usage"
@@ -119,7 +120,7 @@ export const hasNetworkingAccess = (permission?: NavPermissions) =>
   can(permission, "services") ||
   can(permission, "dns") ||
   can(permission, "nameservers") ||
-  can(permission, "events");
+  can(permission, "traffic_events");
 
 export type AgentNetworkPageAccess = {
   usage: boolean;
@@ -163,23 +164,20 @@ export type AccountPageAccess = {
 
 /**
  * Which account-area pages the caller sees. Integrations needs one of its
- * integration grants; self-hosted, Settings readers manage them too.
+ * integration grants.
  * Tenants (MSPs) is decided by MSPNavigationItem and needs an owner or
  * admin, who can always read Settings, so it never stands alone here.
  */
 export const accountPageAccess = ({
   permission,
-  cloud,
 }: {
   permission?: NavPermissions;
-  cloud: boolean;
 }): AccountPageAccess => ({
   settings: can(permission, "settings"),
   integrations:
     can(permission, "edr") ||
     can(permission, "idp") ||
-    can(permission, "event_streaming") ||
-    (!cloud && can(permission, "settings")),
+    can(permission, "event_streaming"),
   auditEvents: can(permission, "events"),
 });
 

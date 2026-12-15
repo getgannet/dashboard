@@ -27,6 +27,7 @@ export interface Permissions {
     edr: Permission;
     event_streaming: Permission;
     idp: Permission;
+    traffic_events: Permission;
 
     msp: Permission;
     tenants: Permission;

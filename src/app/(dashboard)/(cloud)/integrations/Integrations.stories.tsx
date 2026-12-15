@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import IntegrationsPage from "@/app/(dashboard)/(cloud)/integrations/page";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import { edr, eventStreams, freeSubscription, idp } from "@/storybook/fixtures";
+import { edr, eventStreams, idp } from "@/storybook/fixtures";
 import { cards, modalTab, openCard, walk } from "@/storybook/integrations";
 import {
   click,
@@ -107,17 +107,6 @@ const configured: Record<Tab, Record<string, unknown>> = {
   ),
 };
 
-/* The free plan with usage inside its limits, so the upsell shows without the limit-reached dialog over it. */
-const freePlan = {
-  "GET /integrations/billing/subscription": freeSubscription,
-  "GET /integrations/billing/usage": {
-    active_users: 3,
-    total_users: 3,
-    active_peers: 12,
-    total_peers: 15,
-  },
-};
-
 const at = (tab: Tab, api: Record<string, unknown> = {}) => ({
   nextjs: { navigation: { pathname: "/integrations", query: { tab } } },
   api,
@@ -193,10 +182,8 @@ export const IdentityProviderAllConfigured = overview(
   "identity-provider",
   configured["identity-provider"],
 );
-export const IdentityProviderLocked = overview("identity-provider", freePlan);
 export const SSO = overview("sso");
 export const SSONoneConfigured = overview("sso", unconfigured.sso);
-export const SSOLocked = overview("sso", freePlan);
 export const EventStreaming = overview("event-streaming");
 export const EventStreamingNoneConfigured = overview(
   "event-streaming",
@@ -205,11 +192,9 @@ export const EventStreamingNoneConfigured = overview(
 export const EventStreamingDisabled = overview("event-streaming", {
   "GET /integrations/event-streaming": off(eventStreams),
 });
-export const EventStreamingLocked = overview("event-streaming", freePlan);
 export const EDR = overview("edr");
 export const EDRNoneConfigured = overview("edr", unconfigured.edr);
 export const EDRAllConfigured = overview("edr", configured.edr);
-export const EDRLocked = overview("edr", freePlan);
 
 /* The card's Settings modal opens on the Domains tab; Verify opens the DNS instructions of a pending domain. */
 export const SSOOktaVerifyDomain: Story = {

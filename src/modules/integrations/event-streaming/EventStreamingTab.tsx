@@ -3,8 +3,6 @@ import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
-import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
-import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import Firehose from "@/modules/integrations/event-streaming/amazon/firehose/Firehose";
 import S3 from "@/modules/integrations/event-streaming/amazon/s3/S3";
 import Datadog from "@/modules/integrations/event-streaming/datadog/Datadog";
@@ -16,8 +14,8 @@ export default function EventStreamingTab() {
       <div className={"p-default py-6"}>
         <h1>Event Streaming</h1>
         <Paragraph>
-          Event Streaming allows you to stream NetBirds audit & traffic events
-          to different third-party services.
+          Event Streaming allows you to stream Gannet&apos;s audit & traffic
+          events to different third-party services.
         </Paragraph>
         <Paragraph>
           <InlineLink
@@ -29,22 +27,16 @@ export default function EventStreamingTab() {
           </InlineLink>
         </Paragraph>
 
-        <LockedFeatureInfoCard
-          featureText={"Event Streaming"}
-          feature={"EVENT_STREAMING"}
-        />
-        <LockedFeatureOverlay feature={"EVENT_STREAMING"} opacity={100}>
-          <div
-            className={
-              "gap-6 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr"
-            }
-          >
-            <Datadog />
-            <S3 />
-            <Firehose />
-            <GenericHTTP />
-          </div>
-        </LockedFeatureOverlay>
+        <div
+          className={
+            "gap-6 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr"
+          }
+        >
+          <Datadog />
+          <S3 />
+          <Firehose />
+          <GenericHTTP />
+        </div>
       </div>
     </Tabs.Content>
   );

@@ -6,7 +6,6 @@ import dayjs from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
-import { PlanFeatures } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { MSPTrialExpiredModal } from "@/cloud/msp/MSPTrialExpiredModal";
 import { useAnalytics } from "@/contexts/AnalyticsProvider";
 import { Announcement, useAnnouncement } from "@/contexts/AnnouncementProvider";
@@ -17,6 +16,7 @@ import type { Group } from "@/interfaces/Group";
 import { Currency, Plan, Price } from "@/interfaces/Plan";
 import {
   Checkout,
+  PlanFeatures,
   PlanTier,
   Portal,
   Subscription,
@@ -43,9 +43,9 @@ export const trialExpiresInfo: Announcement = {
   tag: "Trial",
   text: "Your trial is ending soon. Need more time? Contact us to extend your trial.",
   variant: "default", // "default" or "important"
-  link: "mailto:support@netbird.io",
-  linkText: "support@netbird.io",
-  isExternal: false,
+  link: "https://github.com/getgannet/dashboard/issues",
+  linkText: "Open an issue",
+  isExternal: true,
   closeable: false,
   isCloudOnly: true,
 };
@@ -251,9 +251,9 @@ function BillingContextProvider({ children }: Readonly<Props>) {
           mutate("/integrations/billing/subscription");
         });
         notify({
-          title: "NetBird Subscription",
+          title: "Gannet Subscription",
           description: `Successfully subscribed to the ${plan.name} plan`,
-          loadingMessage: "Subscribing to NetBird via AWS Marketplace...",
+          loadingMessage: "Subscribing to Gannet via AWS Marketplace...",
           promise: promise,
         });
         return promise;

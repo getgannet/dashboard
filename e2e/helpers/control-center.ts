@@ -1,11 +1,6 @@
 import { Page, Locator, expect, test } from "@playwright/test";
 import { navigateTo } from "./auth";
-import { clearScrollLock, setTestEdition } from "./utils";
-
-// The test build's billing modal backdrop swallows canvas clicks.
-async function disableCloudBilling(page: Page) {
-  await setTestEdition(page, "licensed");
-}
+import { clearScrollLock } from "./utils";
 
 // Production builds expose the draft hooks only when asked, see e2eHooksEnabled.
 async function enableE2EHooks(page: Page) {
@@ -25,7 +20,6 @@ export async function dismissBlockingOverlays(page: Page) {
 export type FlowView = "peers" | "users" | "groups" | "networks";
 
 export async function openControlCenter(page: Page, tab?: FlowView) {
-  await disableCloudBilling(page);
   await enableE2EHooks(page);
   await navigateTo(
     page,

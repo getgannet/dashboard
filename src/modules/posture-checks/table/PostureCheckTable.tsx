@@ -27,8 +27,6 @@ import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { Policy } from "@/interfaces/Policy";
 import { PostureCheck } from "@/interfaces/PostureCheck";
-import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
-import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { NetworkProvider } from "@/modules/networks/NetworkProvider";
 import PostureCheckModal from "@/modules/posture-checks/modal/PostureCheckModal";
 import { PostureCheckActionCell } from "@/modules/posture-checks/table/cells/PostureCheckActionCell";
@@ -168,17 +166,7 @@ export default function PostureCheckTable({
         />
       )}
 
-      <LockedFeatureInfoCard
-        className={"px-4 sm:px-6 md:px-8 mt-0 mb-8"}
-        featureText={"Posture Checks"}
-        feature={"POSTURE_CHECKS"}
-      />
-
-      <LockedFeatureOverlay
-        opacity={data?.length > 0 ? 35 : 60}
-        feature={"POSTURE_CHECKS"}
-      >
-        <PoliciesProvider>
+      <PoliciesProvider>
           <DataTable
             headingTarget={headingTarget}
             isLoading={isLoading}
@@ -294,8 +282,7 @@ export default function PostureCheckTable({
               );
             }}
           </DataTable>
-        </PoliciesProvider>
-      </LockedFeatureOverlay>
+      </PoliciesProvider>
     </div>
   );
 }

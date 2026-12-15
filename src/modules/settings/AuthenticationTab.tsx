@@ -40,7 +40,6 @@ import {
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useHasChanges } from "@/hooks/useHasChanges";
 import { Account } from "@/interfaces/Account";
-import { LockedFeatureBadge } from "@/modules/billing/locked-feature/LockedFeatureBadge";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 
 type Props = {
@@ -221,27 +220,21 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
             disabled={!isAnyIntegrationEnabled}
           >
             <div className={"w-full"} data-auth-setting={"peer-approval"}>
-              <LockedFeatureBadge
-                featureText={"Peer approval"}
-                feature={"DEVICE_APPROVALS"}
-                disabled={peerApproval}
-              >
-                <FancyToggleSwitch
-                  value={peerApproval}
-                  onChange={setPeerApproval}
-                  data-testid={"peer-approval"}
-                  label={
-                    <>
-                      <IconDevicesCheck size={15} />
-                      Peer Approval
-                    </>
-                  }
-                  disabled={
-                    isAnyIntegrationEnabled || !permission.settings.update
-                  }
-                  helpText={"Require peers to be approved by an administrator."}
-                />
-              </LockedFeatureBadge>
+              <FancyToggleSwitch
+                value={peerApproval}
+                onChange={setPeerApproval}
+                data-testid={"peer-approval"}
+                label={
+                  <>
+                    <IconDevicesCheck size={15} />
+                    Peer Approval
+                  </>
+                }
+                disabled={
+                  isAnyIntegrationEnabled || !permission.settings.update
+                }
+                helpText={"Require peers to be approved by an administrator."}
+              />
             </div>
           </FullTooltip>
 

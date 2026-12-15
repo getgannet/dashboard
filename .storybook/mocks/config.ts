@@ -26,7 +26,6 @@ const config = {
   googleTagManagerID: "",
   authServiceUrl: cloud ? "https://api.storybook.test" : "",
   wasmPath: "",
-  licensed: cloud ? "true" : "false",
   cloud: cloud ? "true" : "false",
   agentNetworkOnly: "false",
   agentNetworkEnabled: agentNetworkOff ? "false" : "true",
