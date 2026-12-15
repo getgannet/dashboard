@@ -75,13 +75,13 @@ export const VNCConnectModal = ({
 
   const isExternal = target === "external";
   const peerOS = getOperatingSystem(peer?.os);
-  // Only NetBird's server can start a second desktop, and only where the
+  // Only Gannet's server can start a second desktop, and only where the
   // client can bring one up.
   const supportsSessionMode =
     !isExternal &&
     (peerOS === OperatingSystem.LINUX || peerOS === OperatingSystem.FREEBSD);
   const effectiveMode: VNCMode = supportsSessionMode ? mode : "attach";
-  // NetBird's capturer only reads X11 screens, and a Linux desktop may well be
+  // Gannet's capturer only reads X11 screens, and a Linux desktop may well be
   // on Wayland instead; whether this one is can't be known until it answers.
   // The other paths are fine: a new desktop brings up its own X session, and
   // an external server captures however it captures.
@@ -109,7 +109,7 @@ export const VNCConnectModal = ({
     onConnect({
       target,
       // The port field is only validated while it is on screen, so whatever
-      // was typed before switching to NetBird is not necessarily a number.
+      // was typed before switching to Gannet is not necessarily a number.
       // Committing NaN would put it back in the field on the way out again.
       port: isExternal ? Number(port) : DEFAULT_EXTERNAL_VNC_PORT,
       mode: effectiveMode,
@@ -146,7 +146,7 @@ export const VNCConnectModal = ({
             <Label>Server</Label>
             <HelpText>
               {isExternal
-                ? "Requires a VNC server already running on the peer. Not authenticated by NetBird, and its user is not asked to approve."
+                ? "Requires a VNC server already running on the peer. Not authenticated by Gannet, and its user is not asked to approve."
                 : "Built into the client. Authenticated, and the peer's user is asked to approve."}
             </HelpText>
             <SegmentedTabs
@@ -159,7 +159,7 @@ export const VNCConnectModal = ({
                   disabled={!netbirdAvailable}
                 >
                   <ShieldCheckIcon size={16} />
-                  NetBird
+                  Gannet
                 </SegmentedTabs.Trigger>
                 <SegmentedTabs.Trigger value="external">
                   <ServerIcon size={16} />

@@ -49,7 +49,7 @@ export default function MCPTab() {
       <div className={"p-default py-6 max-w-2xl"}>
         <h1 className={"mt-0"}>MCP</h1>
         <Paragraph className={"block"}>
-          Connect an AI assistant to manage your NetBird account.{" "}
+          Connect an AI assistant to manage your Gannet account.{" "}
           <InlineLink href={MCP_DOCS_URL} target={"_blank"}>
             Learn more
             <ExternalLinkIcon size={12} />

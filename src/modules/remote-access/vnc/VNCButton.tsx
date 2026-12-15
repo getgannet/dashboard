@@ -38,14 +38,14 @@ const viewerWindowSize = (os?: string) => {
 export const VNCButton = ({ peer, isDropdown = false }: Props) => {
   const { permission } = usePermissions();
 
-  // netbirdVNCAvailable covers both halves of the NetBird path: the client
+  // netbirdVNCAvailable covers both halves of the Gannet path: the client
   // must ship a capturer for the peer's system, and the peer must have the
   // server switched on. Either missing leaves only the external path, which
   // still works, so neither hides the action.
   const netbirdVNCAvailable =
     isNetBirdVNCSupportedOnOS(peer?.os) &&
     !!peer?.local_flags?.server_vnc_allowed;
-  // Enabled without NetBird screen sharing too: the viewer can still offer a
+  // Enabled without Gannet screen sharing too: the viewer can still offer a
   // third-party VNC server on the peer, and its setup screen is where that
   // choice belongs. A button disabled behind a tooltip could only describe the
   // one option, and would hide the other entirely.

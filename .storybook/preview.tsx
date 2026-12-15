@@ -80,7 +80,7 @@ const preview: Preview = {
     },
     // Read once from the URL by mocks/config.ts; reload the preview after switching.
     flavor: {
-      description: "Self-hosted or NetBird Cloud",
+      description: "Self-hosted or cloud deployment",
       toolbar: {
         icon: "cloud",
         items: [

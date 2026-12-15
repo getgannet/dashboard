@@ -160,7 +160,7 @@ export function SetupModalContent({
           content={
             <>
               A setup key is a one-time, pre-authentication token used to
-              enroll an unattended machine with NetBird. Pass it to{" "}
+              enroll an unattended machine with Gannet. Pass it to{" "}
               <code>netbird up</code> via <code>--setup-key</code> and the
               peer registers without an interactive login.
             </>
@@ -202,8 +202,8 @@ export function SetupModalContent({
     }
 
     return effectiveSetupKey
-      ? "Install NetBird with Setup Key"
-      : "Install NetBird";
+      ? "Install Gannet with Setup Key"
+      : "Install Gannet";
   }, [
     isFirstRun,
     isInstallPage,
@@ -231,8 +231,8 @@ export function SetupModalContent({
             )}
           >
             {isUserDevice === false || effectiveSetupKey
-              ? "To get started, install and run NetBird with the setup key as a parameter."
-              : "To get started, install NetBird and log in with your email account."}
+              ? "To get started, install and run Gannet with the setup key as a parameter."
+              : "To get started, install Gannet and log in with your email account."}
           </Paragraph>
         </div>
       )}
@@ -452,7 +452,7 @@ export const ManagementUrlStep = ({ trayName }: ManagementUrlStepProps) => {
   return (
     <>
       <p>
-        On first launch, NetBird asks where to connect. Select{" "}
+        On first launch, Gannet asks where to connect. Select{" "}
         <Mark>Self-hosted</Mark> and enter the following{" "}
         <Mark>Management server URL</Mark>
       </p>
@@ -460,7 +460,7 @@ export const ManagementUrlStep = ({ trayName }: ManagementUrlStepProps) => {
         <Code.Line>{GRPC_API_ORIGIN}</Code.Line>
       </Code>
       <p className={"mt-2 text-xs text-nb-gray-300 font-normal"}>
-        Already past that screen? Click the NetBird icon in your {trayName},
+        Already past that screen? Click the Gannet icon in your {trayName},
         open <Mark>Settings</Mark> and set <Mark>Management Server</Mark> to{" "}
         <Mark>Self-hosted</Mark> under <Mark>General</Mark>.
       </p>

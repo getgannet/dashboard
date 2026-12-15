@@ -155,7 +155,7 @@ export function clearLastVNCCloseInfo(proxyID: string): void {
 }
 
 // activeProxySockets tracks the live VNCProxyWebSocket for each proxy ID
-// so callers (e.g. the Paste button) can send NetBird-specific RFB
+// so callers (e.g. the Paste button) can send Gannet-specific RFB
 // messages out-of-band, without going through noVNC's protocol layer.
 const activeProxySockets = new Map<string, VNCProxyWebSocket>();
 

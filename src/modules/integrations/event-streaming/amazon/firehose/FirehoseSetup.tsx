@@ -110,7 +110,7 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
   const connect = async () => {
     notify({
       title: "Amazon Data Firehose Integration",
-      description: `Amazon Data Firehose was successfully connected to NetBird.`,
+      description: `Amazon Data Firehose was successfully connected to Gannet.`,
       promise: integrationRequest
         .post({
           platform: "firehose",
@@ -142,9 +142,9 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
 
       <IntegrationModalHeader
         image={firehoseLogo}
-        title={"Connect NetBird with Amazon Data Firehose"}
+        title={"Connect Gannet with Amazon Data Firehose"}
         description={
-          "Start streaming your NetBird audit & traffic events to Amazon Data Firehose. Follow the steps below to get started."
+          "Start streaming your Gannet audit & traffic events to Amazon Data Firehose. Follow the steps below to get started."
         }
       />
 

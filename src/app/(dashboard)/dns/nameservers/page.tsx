@@ -30,7 +30,7 @@ export default function NameServers() {
       <div className={"p-default py-6"}>
         <h1 ref={headingRef}>Nameservers</h1>
         <Paragraph>
-          Add nameservers for domain name resolution in your NetBird network.{" "}
+          Add nameservers for domain name resolution in your Gannet network.{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/manage-dns-in-your-network"}
             target={"_blank"}

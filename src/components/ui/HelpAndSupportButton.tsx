@@ -11,19 +11,15 @@ import {
   DropdownMenuTrigger,
 } from "@components/DropdownMenu";
 import { cn } from "@utils/helpers";
-import { isNetBirdCloud } from "@utils/netbird";
 import {
   ArrowUpRightIcon,
   BookText,
   CircleQuestionMark,
-  MailIcon,
+  Globe,
   MessageSquareShare,
-  MessagesSquareIcon,
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
-import { FaDiscord } from "react-icons/fa6";
-import SlackIcon from "@/assets/icons/SlackIcon";
 
 export default function HelpAndSupportButton() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -84,71 +80,45 @@ export default function HelpAndSupportButton() {
           </DropdownMenuShortcut>
         </DropdownMenuItem>
 
-        {isNetBirdCloud() && (
-          <DropdownMenuItem href="mailto:support@netbird.io?subject=Support Request">
-            <div className={"flex gap-3 items-center"}>
-              <MailIcon size={14} />
-              support@netbird.io
-            </div>
-          </DropdownMenuItem>
-        )}
-
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          href="https://forum.netbird.io/"
+          href="https://getgannet.org/"
           target="_blank"
           rel="noopener noreferrer"
           asChild
         >
           <div className={"flex gap-3 items-center"}>
-            <MessagesSquareIcon size={14} />
-            NetBird Forum
+            <Globe size={14} />
+            Gannet Website
           </div>
           <DropdownMenuShortcut>
             <ArrowUpRightIcon size={16} />
           </DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem
-          href="https://docs.netbird.io/slack-url"
+          href="https://github.com/getgannet/dashboard/issues"
           target="_blank"
-          rel="noopener noreferrer"
-          asChild
-        >
-          <div className={"flex gap-3 items-center"}>
-            <SlackIcon size={14} />
-            NetBird Slack
-          </div>
-          <DropdownMenuShortcut>
-            <ArrowUpRightIcon size={16} />
-          </DropdownMenuShortcut>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          href="https://docs.netbird.io/discord-url"
-          target="_blank"
-          rel="noopener noreferrer"
-          asChild
-        >
-          <div className={"flex gap-3 items-center"}>
-            <FaDiscord size={14} />
-            NetBird Discord
-          </div>
-          <DropdownMenuShortcut>
-            <ArrowUpRightIcon size={16} />
-          </DropdownMenuShortcut>
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
-
-        <DropdownMenuItem
-          href={"https://forms.gle/TeLw2zrXEdw6RcQ36"}
-          target={"_blank"}
           rel="noopener noreferrer"
           asChild
         >
           <div className={"flex gap-3 items-center"}>
             <MessageSquareShare size={14} />
-            Feedback
+            Gannet Issues
+          </div>
+          <DropdownMenuShortcut>
+            <ArrowUpRightIcon size={16} />
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          href="https://github.com/getgannet/dashboard"
+          target="_blank"
+          rel="noopener noreferrer"
+          asChild
+        >
+          <div className={"flex gap-3 items-center"}>
+            <BookText size={14} />
+            Gannet Dashboard Source
           </div>
           <DropdownMenuShortcut>
             <ArrowUpRightIcon size={16} />

@@ -50,10 +50,13 @@ const terminatedBadge = (
   <FullTooltip
     content={
       <div className={"text-xs max-w-xs"}>
-        This service has been terminated by the NetBird team as it violates the
-        Terms of Service. For questions, please contact{" "}
-        <InlineLink href="mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Terminated%20Service">
-          support@netbird.io
+        This service has been terminated as it violates the Terms of Service.
+        For questions, please open an issue at{" "}
+        <InlineLink
+          href="https://github.com/getgannet/dashboard/issues"
+          target="_blank"
+        >
+          github.com/getgannet/dashboard/issues
         </InlineLink>
       </div>
     }

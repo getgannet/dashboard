@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useEffect } from "react";
+import { screen } from "storybook/test";
 import DialogProvider, { useDialog } from "@/contexts/DialogProvider";
 import { waitForOverlay } from "@/storybook/components";
 
@@ -124,6 +125,9 @@ export const Default: StoryObj = {
 
 export const BesideAssistantPanel: StoryObj = {
   render: () => <BesideAssistant />,
+  play: async () => {
+    await screen.findByRole("button", { name: "Open modal" });
+  },
 };
 
 function BesideAssistant() {
@@ -139,7 +143,7 @@ function BesideAssistant() {
     <>
       <aside
         data-assistant-panel="open"
-        aria-label="NetBird Assistant"
+        aria-label="Gannet Assistant"
         className="fixed right-0 top-0 flex h-screen w-[360px] flex-col gap-3 overflow-y-auto border-l border-nb-gray-800 bg-nb-gray-950 p-4 text-sm text-nb-gray-200"
       >
         {Array.from({ length: 30 }, (_, i) => (
@@ -175,7 +179,7 @@ export const SetupFooterNoSeparator: StoryObj = {
         <ModalHeader
           icon={<MonitorSmartphoneIcon size={18} />}
           color={"blue"}
-          title={"Install NetBird"}
+          title={"Install Gannet"}
           description={"Footer in the setup variant, without a separator."}
         />
         <FormBody />

@@ -5,7 +5,7 @@ import type { Announcement } from "@/contexts/AnnouncementProvider";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { settle } from "@/storybook/wait";
 
-const ANNOUNCEMENTS_URL = "GET https://pkgs.netbird.io/announcements.json";
+const ANNOUNCEMENTS_URL = "GET https://getgannet.org/announcements.json";
 
 /* The banner shows the first open announcement from the remote
    announcements.json, so each story serves exactly one. */
@@ -50,8 +50,8 @@ export const Default: Story = {
   tags: ["capture-hover"],
   parameters: withAnnouncement({
     tag: "New",
-    text: "NetBird v0.60 adds remote jobs and a redesigned control center.",
-    link: "https://netbird.io/blog",
+    text: "Gannet v0.60 adds remote jobs and a redesigned control center.",
+    link: "https://getgannet.org",
     linkText: "Read the release notes",
     isExternal: true,
   }),
@@ -79,7 +79,7 @@ export const ImportantNotCloseable: Story = {
   parameters: withAnnouncement({
     variant: "important",
     closeable: false,
-    text: "Staging dashboard: connected to management at mgmt-staging.netbird.io",
+    text: "Staging dashboard: connected to management at mgmt-staging.example.org",
   }),
 };
 
@@ -90,7 +90,7 @@ export const LongText: Story = {
       "We are rolling out a new peer approval flow across all regions over the next two weeks. " +
       "Peers that were already approved stay approved, and no action is needed unless your " +
       "organization relies on the legacy approval API.",
-    link: "https://docs.netbird.io",
+    link: "https://getgannet.org",
     linkText: "Learn more",
   }),
 };

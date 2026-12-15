@@ -49,10 +49,7 @@ export const MSPTrialExpiredModal = () => {
   // Do not show the modal if there is no tenant context, or no MSP account, or trial is not expired
   if (!isAccountWithMSPParent || !mspAccount || !isTrialExpired) return;
 
-  const mailToEmail =
-    mspInfo?.reseller_status === "active"
-      ? "support@netbird.io"
-      : mspInfo?.parent_owner_email || "support@netbird.io";
+  const supportEmail = mspInfo?.parent_owner_email;
 
   return (
     <Modal open={true} onOpenChange={undefined}>
@@ -108,7 +105,13 @@ export const MSPTrialExpiredModal = () => {
               Logout
             </Button>
             <a
-              href={`mailto:${mailToEmail}?subject=Request%20for%20Assistance%3A%20Trial%20Expired`}
+              href={
+                supportEmail
+                  ? `mailto:${supportEmail}?subject=Request%20for%20Assistance%3A%20Trial%20Expired`
+                  : "https://github.com/getgannet/dashboard/issues"
+              }
+              target={supportEmail ? undefined : "_blank"}
+              rel={supportEmail ? undefined : "noopener noreferrer"}
               className={"w-full"}
             >
               <Button className={"w-full"} variant={"primary"}>

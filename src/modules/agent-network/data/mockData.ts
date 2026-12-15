@@ -46,7 +46,7 @@ export type ProviderModel = {
   inputPer1k: number;
   outputPer1k: number;
   // Optional prompt-cache rates (USD per 1k tokens). undefined means
-  // "inherit NetBird's default rate for this model" — the backend folds
+  // "inherit Gannet's default rate for this model" — the backend folds
   // the default in at synthesis time; an explicit 0 means "no discount,
   // bill this cache bucket at the input rate". Keep undefined distinct
   // from 0 when round-tripping.
@@ -234,7 +234,7 @@ export type AIAccessLogEntry = {
 };
 
 // AIAccessLogErrorSource says who failed a request: the upstream provider,
-// the NetBird proxy reaching it, a NetBird policy/limit, or the proxy's own
+// the Gannet proxy reaching it, a Gannet policy/limit, or the proxy's own
 // authentication.
 export type AIAccessLogErrorSource = "provider" | "proxy" | "policy" | "auth";
 
@@ -309,17 +309,17 @@ export const ERROR_SOURCE_INFO: Record<
   proxy: {
     label: "Proxy error",
     description:
-      "The NetBird proxy could not reach the provider, e.g. a timeout, a refused connection, a disconnected peer or a blocked address.",
+      "The Gannet proxy could not reach the provider, e.g. a timeout, a refused connection, a disconnected peer or a blocked address.",
   },
   policy: {
     label: "Policy",
     description:
-      "A NetBird policy, limit, guardrail or routing rule denied the request.",
+      "A Gannet policy, limit, guardrail or routing rule denied the request.",
   },
   auth: {
     label: "Authentication",
     description:
-      "The NetBird proxy rejected the request's credentials before it reached the provider.",
+      "The Gannet proxy rejected the request's credentials before it reached the provider.",
   },
 };
 

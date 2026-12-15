@@ -38,7 +38,6 @@ Set `NETBIRD_E2E_BASE_URL` to run the suite against an already-deployed dashboar
 ```bash
 NETBIRD_E2E_BASE_URL=https://nb.example.com \
 NETBIRD_E2E_OWNER_EMAIL=admin@example.com NETBIRD_E2E_OWNER_PASSWORD=... \
-NETBIRD_E2E_EDITION=enterprise \
 npx playwright test --config=e2e/playwright.config.ts
 ```
 
@@ -51,8 +50,7 @@ test by what it needs from the environment, and the config skips it on a deploye
 | --- | --- |
 | `@test-build` | `netbird-test-*` localStorage hooks or other `APP_ENV=test` code |
 | `@test-env` | the local docker environment: docker peers, proxy clusters, the second Zitadel user |
-| `@cloud` | a NetBird Cloud management API |
-| `@enterprise` | an Enterprise dashboard (skipped with `NETBIRD_E2E_EDITION=community`) |
+| `@cloud` | a NetBird Cloud management API (the local single-edition build skips these tests) |
 
 State that only lives in React (the Control Center draft changeset and canvas) is mirrored onto
 `window` when `e2eHooksEnabled()` is true: always in test builds, and in production builds once

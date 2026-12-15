@@ -86,7 +86,7 @@ export default function ExitNodePeersTab({
         <Label>Peers</Label>
         <HelpText>
           Assign one or more peers that route internet traffic. When you add
-          multiple peers, NetBird enables high availability for this exit node.
+          multiple peers, Gannet enables high availability for this exit node.
         </HelpText>
 
         {value.length > 0 && (

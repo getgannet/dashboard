@@ -28,7 +28,7 @@ export type VNCMode = "attach" | "session";
 // the only thing standing in front of the screen.
 export type VNCTarget = "netbird" | "external";
 
-// Default port of the VNC servers people already run. NetBird's own server is
+// Default port of the VNC servers people already run. Gannet's own server is
 // reached on its own port and does not use this.
 export const DEFAULT_EXTERNAL_VNC_PORT = 5900;
 
@@ -80,9 +80,9 @@ const friendlyByCode: Record<string, string> = {
   [VNCRejectCode.APPROVAL_TIMEOUT]:
     "The peer's user did not answer the connection request in time.",
   [VNCRejectCode.APPROVAL_UNAVAILABLE]:
-    "The connection request could not be shown to the peer's user. Make sure the NetBird UI is running on the peer.",
+    "The connection request could not be shown to the peer's user. Make sure the Gannet UI is running on the peer.",
   [VNCRejectCode.NO_APPROVER]:
-    "Approval prompt could not be delivered. Make sure the NetBird UI is running on the peer.",
+    "Approval prompt could not be delivered. Make sure the Gannet UI is running on the peer.",
 };
 
 /**
@@ -112,7 +112,7 @@ const WS_CODE_TRANSPORT = 4004;
 // formatTransportError builds a user-facing VNCError from the WebSocket
 // close code. hadConnected is a tiebreaker for unclassified codes.
 //
-// target changes what a dial failure is likely to mean. For NetBird's own
+// target changes what a dial failure is likely to mean. For Gannet's own
 // server the port is opened by the agent, so a failure points at the peer
 // being unreachable. For a third-party server the port is somebody else's
 // responsibility, and the two dial outcomes distinguish reaching the peer
@@ -205,7 +205,7 @@ interface VNCConfig {
   ipVersion?: string;
   // target selects the server to talk to; defaults to "netbird". An
   // "external" connection carries plain RFB and must not be given
-  // peerPublicKey or keySessionId, which only NetBird's server understands.
+  // peerPublicKey or keySessionId, which only Gannet's server understands.
   target?: VNCTarget;
 }
 
@@ -242,7 +242,7 @@ export const useVNC = (client: VNCClient) => {
   const targetRef = useRef<VNCTarget>("netbird");
   const portRef = useRef<number | undefined>(undefined);
   // credentialsRequired is true while a server has asked for a password and
-  // none has been supplied yet. Only an external server ever asks: NetBird's
+  // none has been supplied yet. Only an external server ever asks: Gannet's
   // own authenticates before RFB begins.
   const [credentialsRequired, setCredentialsRequired] = useState(false);
   // passwordSentRef records that this connection answered a credentials
@@ -330,9 +330,9 @@ export const useVNC = (client: VNCClient) => {
           proxyInstalledRef.current = true;
         }
 
-        // Create the VNC proxy through the NetBird tunnel. proxyURL is
+        // Create the VNC proxy through the Gannet tunnel. proxyURL is
         // wss://vnc.proxy.local/<proxyID>; capture the ID so the toolbar
-        // can send NetBird-specific RFB messages out-of-band.
+        // can send Gannet-specific RFB messages out-of-band.
         const proxyURL: string = await client.client.createVNCProxy(
           config.hostname,
           String(config.port),
@@ -454,7 +454,7 @@ export const useVNC = (client: VNCClient) => {
           reportError(rejection);
         });
 
-        // Only a third-party server reaches this: NetBird's own advertises
+        // Only a third-party server reaches this: Gannet's own advertises
         // no password security type. noVNC keeps the connection open until
         // sendCredentials answers, so the timeout above is cleared to stop it
         // tearing down a session that is merely waiting on the operator.
@@ -592,7 +592,7 @@ export const useVNC = (client: VNCClient) => {
   }, []);
 
   // typeTextOnRemote asks the server to type text as keystrokes with the
-  // NetBird-specific RFB message (clientNetbirdTypeText = 250), which is how
+  // Gannet-specific RFB message (clientNetbirdTypeText = 250), which is how
   // paste reaches a secure desktop where the clipboard is isolated. Wire
   // format: 1-byte msgType + 3-byte padding + 4-byte length + UTF-8 bytes.
   const typeTextOnRemote = useCallback((text: string): boolean => {
@@ -657,7 +657,7 @@ export const useVNC = (client: VNCClient) => {
   // own clipboard on top of what we type.
   //
   // Left alone entirely for an external server: typing the text needs a message
-  // only NetBird's server understands, so intercepting would swallow the
+  // only Gannet's server understands, so intercepting would swallow the
   // keystroke and paste nothing. Forwarded instead, and the remote pastes its
   // own clipboard, which the focus handler above keeps in step with the host's.
   const handlePasteShortcut = useCallback(

@@ -114,17 +114,10 @@ export const PendingApproval = ({ error, onRefresh, onLogout }: Props) => {
       <Paragraph className={"text-sm"}>
         Need help?
         <InlineLink
-          href={"https://docs.netbird.io/manage/team/approve-users"}
+          href={"https://github.com/getgannet/dashboard/issues"}
           target={"_blank"}
         >
-          Read the Docs
-        </InlineLink>
-        or
-        <InlineLink
-          href={"https://docs.netbird.io/help/netbird-support"}
-          target={"_blank"}
-        >
-          Contact Support
+          Open an issue on GitHub
         </InlineLink>
       </Paragraph>
     </div>

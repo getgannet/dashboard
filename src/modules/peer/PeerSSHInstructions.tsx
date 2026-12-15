@@ -92,12 +92,12 @@ export const PeerSSHInstructions = ({
               {client === "cli" && (
                 <>
                   <p className={"font-normal"}>
-                    If you are using NetBird via CLI, you can enable SSH by
+                    If you are using the CLI, you can enable SSH by
                     running{" "}
                     {isWindows
                       ? "these commands in an elevated prompt"
                       : "these commands as root"}
-                    . Run the first one only if NetBird is already running. On a
+                    . Run the first one only if the client is already running. On a
                     machine where you do not have those rights, an administrator
                     has to run them.
                   </p>
@@ -112,8 +112,8 @@ export const PeerSSHInstructions = ({
 
               {client === "gui" && (
                 <p className={"font-normal"}>
-                  If you are using NetBird via the Desktop Client, click on the
-                  NetBird tray icon, open <Mark>Settings</Mark> and turn on{" "}
+                  If you are using the Desktop Client, click on the client tray
+                  icon, open <Mark>Settings</Mark> and turn on{" "}
                   <Mark>Enable SSH Server</Mark> on the <Mark>SSH</Mark> tab. To
                   log in as {isWindows ? "an administrator" : "root"}, enable{" "}
                   <Mark>Allow Root Login</Mark> on the same tab.
@@ -122,7 +122,7 @@ export const PeerSSHInstructions = ({
 
               {client === "android" && (
                 <p className={"font-normal"}>
-                  If you are using NetBird on Android, open the app, tap{" "}
+                  If you are using the Android app, open the app, tap{" "}
                   <Mark>Settings</Mark>, then <Mark>Advanced</Mark> and turn on{" "}
                   <Mark>Enable SSH Server</Mark>.
                 </p>

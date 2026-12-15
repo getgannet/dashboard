@@ -3,7 +3,7 @@ import * as React from "react";
 
 type Props = {
   isOnline?: boolean;
-  // isVNCEnabled is the whole NetBird path being usable: the client ships a
+  // isVNCEnabled is the whole Gannet path being usable: the client ships a
   // capturer for this system and the peer has the server switched on.
   isVNCEnabled?: boolean;
   // isNetBirdVNCSupported separates the two reasons it may not be, so the
@@ -22,7 +22,7 @@ export const VNCTooltip = ({
   hasPermission,
   side = "top",
 }: Props) => {
-  // Still shown when NetBird screen sharing is off: the action works in that
+  // Still shown when Gannet screen sharing is off: the action works in that
   // case, so the tooltip is telling the operator which of the two servers
   // they are about to be offered rather than why they cannot proceed.
   const hideTooltip = isOnline && isVNCEnabled && hasPermission;
@@ -42,12 +42,12 @@ export const VNCTooltip = ({
             <div>This peer is offline and cannot be accessed via VNC.</div>
           ) : !isNetBirdVNCSupported ? (
             <div>
-              NetBird&apos;s VNC server is not available on this operating
+              Gannet&apos;s VNC server is not available on this operating
               system. An external server can still be used.
             </div>
           ) : (
             <div>
-              NetBird&apos;s VNC server is not enabled on this peer. Enable it
+              Gannet&apos;s VNC server is not enabled on this peer. Enable it
               with{" "}
               <span className="font-mono">netbird up --allow-server-vnc</span>,
               or use an external server.
