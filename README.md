@@ -10,7 +10,7 @@
 
 </div>
 
-Gannet Dashboard is the web interface for [Gannet](https://github.com/theoabw/gannet), an independent, community-driven fork of NetBird focused on fully open-source self-hosted networking. It is based on the NetBird Dashboard codebase.
+Gannet Dashboard is the web interface for [Gannet](https://github.com/getgannet/gannet), an independent, community-driven fork of NetBird focused on fully open-source self-hosted networking. It is based on the NetBird Dashboard codebase.
 
 ## Status
 
@@ -58,7 +58,7 @@ Never modify the `netbird` branch. Keep it identical to `upstream/main`.
 
 ## Development
 
-Gannet Dashboard requires Node.js 24 or newer. The target server is [Gannet](https://github.com/theoabw/gannet).
+Gannet Dashboard requires Node.js 24 or newer. The target server is [Gannet](https://github.com/getgannet/gannet).
 
 ```sh
 npm ci
