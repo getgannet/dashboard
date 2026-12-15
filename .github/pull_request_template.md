@@ -1,19 +1,18 @@
-## Issue ticket number and link
+<!-- PR titles use the [scope] Subject format. PRs are squash merged; the title and body become the commit. -->
 
-## Documentation
-Select exactly one:
+## Summary
 
-- [ ] I added/updated documentation for this change
-- [ ] Documentation is **not needed** for this change (explain why)
+<!-- What problem does this solve, and why is this approach right? -->
 
-### Docs PR URL (required if "docs added" is checked)
-Paste the PR link from https://github.com/netbirdio/docs here:
+## Testing
 
-https://github.com/netbirdio/docs/pull/__
+<!-- Include lint, type check, unit, visual regression, and e2e results as relevant. -->
 
-## E2E tests
-Optional: override the image tags used by the Playwright e2e workflow.
-Defaults to `main` when omitted.
+## Checklist
 
-management-cloud-tag: main
-reverse-proxy-tag: main
+- [ ] This PR has a single purpose.
+- [ ] I added or updated tests where UI behavior or logic changed.
+- [ ] I updated documentation and stories where needed.
+- [ ] I verified that I understand and can explain every part of this change.
+- [ ] Any external code or material is compatibly licensed and its provenance is recorded.
+- [ ] I read CONTRIBUTING.md and agree to contribute under AGPLv3.

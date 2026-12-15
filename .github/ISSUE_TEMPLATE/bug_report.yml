@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a reproducible problem in Gannet Dashboard.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include passwords, tokens, private keys, or private network details. Report security vulnerabilities privately through the security policy.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and pull requests.
+          required: true
+        - label: I removed secrets and sensitive details from logs and screenshots.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is broken, and what is the impact?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest set of steps that reproduces the problem.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: dashboard_revision
+    attributes:
+      label: Dashboard commit or version
+      description: Run `git rev-parse HEAD`, or give the release tag.
+    validations:
+      required: true
+  - type: input
+    id: server_revision
+    attributes:
+      label: Gannet server commit or version
+      description: Run `git rev-parse HEAD` in the server repository, or give the release tag.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system, and deployment
+      description: Include the browser version and how the dashboard is served.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, console output, or screenshots
+      description: Redact secrets and private details before posting.
+      render: shell

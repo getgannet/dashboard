@@ -1,115 +1,101 @@
-# NetBird Dashboard
+<div align="center">
 
-This project is the UI for NetBird's Management service.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/gannet-origami-logo-reverse.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/gannet-origami-logo.svg">
+  <img width="420" alt="Gannet" src="docs/media/gannet-origami-logo.svg">
+</picture>
 
-**Hosted version:** https://app.netbird.io/
+**The web interface for Gannet.**
 
-See [NetBird repo](https://github.com/netbirdio/netbird)
+</div>
 
-## Reporting bugs and requesting features
+Gannet Dashboard is the web interface for [Gannet](https://github.com/theoabw/gannet), an independent, community-driven fork of NetBird focused on fully open-source self-hosted networking. It is based on the NetBird Dashboard codebase.
 
-NetBird uses a discussion-first workflow across all its repositories. Bug reports and
-feature requests for the dashboard start in
-[netbird Discussions](https://github.com/netbirdio/netbird/discussions), not as issues here.
+## Status
 
-| What you want to do | Where to go |
+Gannet Dashboard is in early development. This repository is initialized from the upstream NetBird Dashboard codebase and does not yet contain Gannet-specific UI changes. The interface still carries upstream NetBird branding and commercial license gates. Interfaces and behavior may change without notice. It is not ready for production use.
+
+Inherited NetBird workflows are disabled. Gannet-specific CI has not been added yet.
+
+## Relationship to NetBird
+
+Gannet Dashboard is a fork of the NetBird Dashboard. It preserves the upstream Git history, copyright notices, and license. Gannet is not affiliated with or endorsed by NetBird GmbH. NetBird and the NetBird logo remain the property of their respective owners.
+
+## Branch model
+
+| Branch | Purpose |
 | --- | --- |
-| Report a bug, regression, or unexpected behavior | [Issue Triage](https://github.com/netbirdio/netbird/discussions/new?category=issue-triage) |
-| Request a feature or share an idea | [Ideas & Feature Requests](https://github.com/netbirdio/netbird/discussions/new?category=ideas-feature-requests) |
-| Ask about setup, configuration, or self-hosting | [Q&A / Support](https://github.com/netbirdio/netbird/discussions/new?category=q-a-support) |
-| Report a security vulnerability | [Security policy](https://github.com/netbirdio/netbird/security/policy), never a public thread |
+| `main` | Gannet Dashboard development. This is the default branch. |
+| `netbird` | Unmodified mirror of upstream `netbirdio/dashboard` `main` at the last sync. |
 
-Our team triages each discussion. Validated reports become issues in this repository,
-linked back to the discussion. See
-[How to use Discussions, Issues, and Pull Requests](https://github.com/netbirdio/netbird/discussions/6075)
-for the full workflow.
+The repository is independent and is not part of GitHub's fork network. Upstream is available as the `upstream` remote, and tags are mirrored from upstream.
 
-## Why?
+`main` is protected. Changes reach it only through pull requests, which are squash merged. Direct pushes to `main` are disabled.
 
-The purpose of this project is simple - make it easy to manage VPN built with [NetBird](https://github.com/netbirdio/netbird).
-The dashboard makes it possible to:
+```sh
+git remote -v
+git fetch upstream --tags
+```
 
-- track the status of your peers
-- remove peers
-- manage Setup Keys (to authenticate new peers)
-- list users
-- define access controls
+To refresh the mirror:
 
-## Some Screenshots
+```sh
+git switch netbird
+git merge --ff-only upstream/main
+git push origin netbird
+```
 
-<img src="./src/assets/screenshots/peers.png" alt="peers"/>
-<img src="./src/assets/screenshots/add-peer.png" alt="add-peer"/>
+Then merge `netbird` into a topic branch and open a pull request:
 
-## Technologies Used
+```sh
+git switch -c sync/netbird main
+git merge netbird
+git push -u origin sync/netbird
+```
 
-- NextJS
-- ReactJS
-- Tailwind CSS
-- [React Flow](https://reactflow.dev/) for the Control Center
-- Auth0
-- Nginx
-- Docker
-- Let's Encrypt
+Never modify the `netbird` branch. Keep it identical to `upstream/main`.
 
-## How to run
+## Development
 
-Disclaimer. We believe that proper user management system is not a trivial task and requires quite some effort to make it right. Therefore we decided to
-use Auth0 service that covers all our needs (user management, social login, JWT for the management API).
-Auth0 so far is the only 3rd party dependency that can't be really self-hosted.
+Gannet Dashboard requires Node.js 24 or newer. The target server is [Gannet](https://github.com/theoabw/gannet).
 
-1. Install [Docker](https://docs.docker.com/get-docker/)
-2. Register [Auth0](https://auth0.com/) account
-3. Running NetBird UI Dashboard requires the following Auth0 environmental variables to be set (see docker command below):
+```sh
+npm ci
+cp config.json .local-config.json
+```
 
-   `AUTH0_DOMAIN` `AUTH0_CLIENT_ID` `AUTH0_AUDIENCE`
+Replace the placeholders in `.local-config.json` with your server and identity provider values, then start the development server:
 
-   To obtain these, please use [Auth0 React SDK Guide](https://auth0.com/docs/quickstart/spa/react) up until "Configure Allowed Web Origins"
+```sh
+npm run dev
+```
 
-4. NetBird UI Dashboard uses NetBird's Management Service HTTP API, so setting `NETBIRD_MGMT_API_ENDPOINT` is required. Most likely it will be `http://localhost:33071` if you are hosting Management API on the same server.
-5. Run docker container without SSL (Let's Encrypt):
+Useful checks:
 
-   ```shell
-   docker run -d --name netbird-dashboard \
-     --rm -p 80:80 -p 443:443 \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLIENT ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
-     netbirdio/dashboard:main
-   ```
+```sh
+npm run lint
+npx tsc --noEmit
+npm run test:unit
+npm run build
+```
 
-6. Run docker container with SSL (Let's Encrypt):
+The end-to-end and visual regression suites need additional setup. See [`AGENTS.md`](AGENTS.md) and [`e2e/CLAUDE.md`](e2e/CLAUDE.md).
 
-   ```shell
-   docker run -d --name netbird-dashboard \
-     --rm -p 80:80 -p 443:443 \
-     -e NGINX_SSL_PORT=443 \
-     -e LETSENCRYPT_DOMAIN=<YOUR PUBLIC DOMAIN> \
-     -e LETSENCRYPT_EMAIL=<YOUR EMAIL> \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLEITN ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
-     netbirdio/dashboard:main
-   ```
+## Licensing
 
-## How to run local development
+Gannet Dashboard is licensed under the GNU Affero General Public License version 3.0. See [`LICENSE`](LICENSE). Upstream copyright and attribution notices must be preserved. Significant changes and provenance are recorded in [`NOTICE.md`](NOTICE.md).
 
-1. Install [Node](https://nodejs.org/)
-2. Create and update the `.local-config.json` file. This file should contain values to be replaced from `config.json`
-3. Run `npm install` to install dependencies
-4. Run `npm run dev` to start the development server
+## Contributing
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development workflow, [`AGENTS.md`](AGENTS.md) for technical guidance, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community standards.
 
-You can start editing by modifying the code inside `src/..`  
-The page auto-updates as you edit the file.
+Changes reach `main` only through pull requests and are squash merged. Gannet has no separate contributor license agreement; contributions are accepted under AGPLv3.
 
-## How to migrate from old dashboard (v1)
+Use the repository's issue tracker for bug reports and feature requests. Do not use NetBird's issue tracker, discussions, support channels, or security reporting channels for Gannet.
 
-The new dashboard comes with a new docker image `netbirdio/dashboard:main`.  
-To migrate from the old dashboard (v1) `wiretrustee/dashboard:main` to the new one, please follow the steps below.
+Report security vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md). For everything else, see [`SUPPORT.md`](SUPPORT.md).
 
-1. Stop the dashboard container `docker compose down dashboard`
-2. Replace the docker image name in your `docker-compose.yml` with `netbirdio/dashboard:main`
-3. Recreate the dashboard container `docker compose up -d --force-recreate dashboard`
+## Acknowledgements
+
+Gannet Dashboard builds on the NetBird Dashboard and the open-source projects it uses. Upstream documentation is available at https://docs.netbird.io/.

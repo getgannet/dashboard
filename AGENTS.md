@@ -1,4 +1,58 @@
-# Working on the dashboard
+# Gannet Dashboard Agent Guidelines
+
+Gannet Dashboard is an independent, community-driven fork of the NetBird
+Dashboard. This file keeps the upstream technical guidance because Gannet
+Dashboard shares the code. The Gannet rules below take precedence over the
+upstream process and deployment instructions later in this file.
+
+## Gannet rules
+
+### Repository model
+
+- `main` is Gannet Dashboard development and the default branch.
+- Changes reach `main` only through pull requests. PRs are squash merged, and
+  direct pushes to `main` are disabled.
+- `netbird` is an unmodified mirror of upstream `netbirdio/dashboard` `main`.
+- `upstream` is the upstream remote. Fetch from it; never push to it.
+- Do not rewrite the history of `main` or `netbird`.
+- Keep divergence small. Prefer new files and components over edits to shared
+  upstream code so that upstream merges stay clean.
+- Update the `netbird` branch and `NOTICE.md` when syncing from upstream. Sync
+  to `main` through a pull request.
+- GitHub Actions is disabled. The inherited NetBird workflows include image
+  build and push, deploy, sync, test, and certification jobs. Do not enable
+  them as-is or add dependency automation without a Gannet-specific review.
+
+### Licensing and provenance
+
+- Gannet Dashboard is licensed under AGPLv3. Preserve upstream copyright and
+  license notices.
+- Use only appropriately licensed source code. Record the provenance of
+  external code, including its repository, commit, and license.
+- Do not use proprietary NetBird source code, leaked material, or commercial
+  binaries as implementation references.
+- Implement additional functionality independently from public specifications,
+  documentation, open-source code, and original designs.
+- Do not remove or bypass commercial license checks in proprietary NetBird
+  distributions. Gannet Dashboard functionality must be implemented in this
+  repository or the Gannet server repository.
+- Do not imply affiliation with or endorsement by NetBird GmbH.
+
+### Upstream process
+
+The NetBird-specific issue, discussion, pull request, review-bot, and
+deployment instructions later in this file do not apply to Gannet Dashboard.
+Do not open issues, discussions, pull requests, or reviews in NetBird
+repositories on Gannet's behalf unless the owner explicitly asks for an
+upstream contribution. Do not use NetBird's issue tracker, email, or security
+reporting channels for Gannet.
+
+Gannet's public policies are in `CONTRIBUTING.md`, `SUPPORT.md`, `SECURITY.md`,
+and `CODE_OF_CONDUCT.md`. PR titles and commit subjects use the `[scope]
+Subject` style. Pull requests are squash merged, and the squash commit uses the
+PR title and body. Do not add tool attribution trailers.
+
+## Working on the dashboard
 
 Guidance for anyone, human or AI agent, changing this codebase. Folder-level
 guides go deeper: `e2e/CLAUDE.md`, `.storybook/visual-regression/CLAUDE.md`,
