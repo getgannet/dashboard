@@ -14,7 +14,7 @@ Gannet Dashboard is the web interface for [Gannet](https://github.com/getgannet/
 
 ## Status
 
-Gannet Dashboard is in early development. This repository is initialized from the upstream NetBird Dashboard codebase and does not yet contain Gannet-specific UI changes. The interface still carries upstream NetBird branding and commercial license gates. Interfaces and behavior may change without notice. It is not ready for production use.
+Gannet Dashboard is in early development. It is the single open-source self-hosted Gannet edition, with Gannet branding across the interface. Self-hosted commercial license checks, plan locks, and upgrade prompts have been removed; feature availability follows the permissions and capabilities reported by the Gannet management server. Interfaces and behavior may change without notice. It is not ready for production use.
 
 Gannet PR checks live in `.github/workflows`. Inherited NetBird workflows are disabled under `.github/workflows-disabled/` and must be reviewed before they are restored.
 
