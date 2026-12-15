@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/theoabw/gannet-dashboard/security/policy
+    url: https://github.com/getgannet/dashboard/security/policy
     about: Do not open a public issue for a security vulnerability.

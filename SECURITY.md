@@ -1,12 +1,12 @@
 # Security policy
 
-Gannet Dashboard is an independent fork of the NetBird Dashboard. This policy covers the dashboard code in this repository. For vulnerabilities in the Gannet management server, use the [Gannet security policy](https://github.com/theoabw/gannet/blob/main/SECURITY.md). NetBird Cloud and other NetBird services are not part of Gannet.
+Gannet Dashboard is an independent fork of the NetBird Dashboard. This policy covers the dashboard code in this repository. For vulnerabilities in the Gannet management server, use the [Gannet security policy](https://github.com/getgannet/gannet/blob/main/SECURITY.md). NetBird Cloud and other NetBird services are not part of Gannet.
 
 ## Reporting a vulnerability
 
 Do not open a public issue for a security vulnerability.
 
-Report vulnerabilities privately using [GitHub private vulnerability reporting](https://github.com/theoabw/gannet-dashboard/security/advisories/new).
+Report vulnerabilities privately using [GitHub private vulnerability reporting](https://github.com/getgannet/dashboard/security/advisories/new).
 
 Include:
 
