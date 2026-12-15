@@ -20,6 +20,7 @@ const modules = [
   "edr",
   "event_streaming",
   "idp",
+  "traffic_events",
   "msp",
   "tenants",
   "proxy",

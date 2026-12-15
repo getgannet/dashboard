@@ -153,7 +153,7 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
 
     notify({
       title: "FleetDM Integration",
-      description: `FleetDM was successfully connected to NetBird.`,
+      description: `FleetDM was successfully connected to Gannet.`,
       promise: fleetDMRequest
         .post({
           api_token: apiToken,
@@ -213,7 +213,7 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
 
       <IntegrationModalHeader
         image={integrationImage}
-        title={"Connect NetBird with FleetDM"}
+        title={"Connect Gannet with FleetDM"}
         description={
           "Restrict network access to devices managed by FleetDM based on their compliance policies."
         }

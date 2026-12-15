@@ -205,7 +205,7 @@ export interface ReverseProxyCluster {
   private?: boolean;
 }
 
-// isClusterConnected reports whether a cluster has registered with NetBird and
+// isClusterConnected reports whether a cluster has registered with Gannet and
 // has at least one proxy connected to serve it.
 export function isClusterConnected(cluster?: ReverseProxyCluster): boolean {
   return !!cluster?.online && cluster.connected_proxies > 0;

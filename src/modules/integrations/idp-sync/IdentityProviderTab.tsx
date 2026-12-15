@@ -6,8 +6,6 @@ import { isNetBirdCloud } from "@utils/netbird";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
 import { useAccount } from "@/modules/account/useAccount";
-import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
-import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { AzureAD } from "@/modules/integrations/idp-sync/azure-ad/AzureAD";
 import { EntraSCIM } from "@/modules/integrations/idp-sync/entra-scim/EntraSCIM";
 import { GenericSCIM } from "@/modules/integrations/idp-sync/generic-scim/GenericSCIM";
@@ -28,7 +26,7 @@ export default function IdentityProviderTab() {
         <h1>Identity Provider Sync</h1>
         <Paragraph>
           Configure your preferred Identity Provider (IdP) to synchronize your
-          users and groups to NetBird.
+          users and groups to Gannet.
         </Paragraph>
         <Paragraph>
           <InlineLink
@@ -40,36 +38,31 @@ export default function IdentityProviderTab() {
           </InlineLink>
         </Paragraph>
 
-        <LockedFeatureInfoCard
-          featureText={"Identity Provider (IdP) Sync"}
-          feature={"IDP_SYNC"}
-        />
-
-        <LockedFeatureOverlay feature={"IDP_SYNC"} opacity={100}>
-          <div
-            className={
-              "gap-6 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr"
-            }
-          >
-            {!account ? (
-              <>
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-              </>
-            ) : (
-              <>
-                <GoogleWorkspace />
-                <AzureAD />
-                <EntraSCIM />
-                <Okta />
-                <Jumpcloud />
-                <GenericSCIM />
-              </>
-            )}
-          </div>
-            { isNetBirdCloud() && <Callout variant={"info"} className={"max-w-lg mt-6"}>
+        <div
+          className={
+            "gap-6 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr"
+          }
+        >
+          {!account ? (
+            <>
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+            </>
+          ) : (
+            <>
+              <GoogleWorkspace />
+              <AzureAD />
+              <EntraSCIM />
+              <Okta />
+              <Jumpcloud />
+              <GenericSCIM />
+            </>
+          )}
+        </div>
+        {isNetBirdCloud() && (
+          <Callout variant={"info"} className={"max-w-lg mt-6"}>
             Using Keycloak or another IdP? See our{" "}
             <InlineLink
               href={"https://docs.netbird.io/manage/team/idp-sync"}
@@ -79,8 +72,8 @@ export default function IdentityProviderTab() {
               documentation
             </InlineLink>
             .
-          </Callout>}
-        </LockedFeatureOverlay>
+          </Callout>
+        )}
       </div>
     </Tabs.Content>
   );

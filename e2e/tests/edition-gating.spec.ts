@@ -1,24 +1,20 @@
 /**
- * Temporary spec validating edition gating (cloud / licensed / oss).
+ * Single open-source edition gating spec.
  *
- * The test build hard-codes APP_ENV=test, so isNetBirdCloud() normally returns
- * true. This spec uses the test-only `netbird-test-edition` localStorage
- * override (see testEditionOverride in src/utils/netbird.ts) to drive each
- * edition against the OSS test management backend, which does not report the
- * premium permission modules (edr, idp, event_streaming). That absence is what
- * triggered the original `permission.event_streaming.read` crash and is now
- * covered by withDefaultModules in PermissionsProvider.
+ * Gannet has one self-hosted edition. Feature availability follows the
+ * permission modules reported by management, so this spec strips the premium
+ * modules from /users/current and checks that their surfaces stay unavailable
+ * without crashing, and that no commercial license probe or upsell is used.
  */
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { loginToApp, navigateTo } from "../helpers/auth";
 
-type Edition = "cloud" | "licensed" | "oss";
-
-// Premium permission modules the open-source management server does not report.
+// Premium permission modules an open-source management server does not report.
 const PREMIUM_MODULES = [
   "edr",
   "idp",
   "event_streaming",
+  "traffic_events",
   "assistant",
   "msp",
   "tenants",
@@ -29,8 +25,7 @@ const PREMIUM_MODULES = [
 
 // stripPremiumModules rewrites /users/current to drop the premium permission
 // modules, reproducing an open-source management backend regardless of what the
-// test management returns. This is the exact condition that crashed before the
-// withDefaultModules default in PermissionsProvider.
+// test management returns.
 async function stripPremiumModules(page: Page) {
   await page.route("**/users/current", async (route) => {
     const response = await route.fetch();
@@ -47,21 +42,16 @@ async function stripPremiumModules(page: Page) {
   });
 }
 
-async function openAs(
+async function openAsOwner(
   browser: Browser,
-  edition: Edition,
-  opts: { stripModules?: boolean } = {},
+  configure?: (page: Page) => void,
 ): Promise<{ page: Page; close: () => Promise<void> }> {
   const context = await browser.newContext({
     storageState: "e2e/fixtures/auth/owner.json",
   });
-  await context.addInitScript((ed) => {
-    try {
-      window.localStorage.setItem("netbird-test-edition", ed as string);
-    } catch (e) {}
-  }, edition);
   const page = await context.newPage();
-  if (opts.stripModules) await stripPremiumModules(page);
+  configure?.(page);
+  await stripPremiumModules(page);
   await loginToApp(page, "owner");
   return { page, close: () => context.close() };
 }
@@ -72,26 +62,33 @@ function collectPageErrors(page: Page): string[] {
   return errors;
 }
 
-const SELF_HOSTED_CTA = "self-hosted-upgrade-cta";
-const START_TRIAL = "Start 14-Day Free Trial";
+const collectRequests = (page: Page, patterns: string[]) => {
+  const requested: string[] = [];
+  page.on("request", (req) => {
+    const url = req.url();
+    if (patterns.some((pattern) => url.includes(pattern))) {
+      requested.push(url);
+    }
+  });
+  return requested;
+};
 
-test.describe.serial("Edition gating @edition @test-build", () => {
-  test("integrations renders when premium permission modules are absent", async ({
+test.describe.serial("Single edition permission gating @edition @test-build", () => {
+  test("integrations renders without premium permission modules or upsell", async ({
     browser,
   }) => {
-    // Reproduces the original crash: OSS management omits event_streaming/edr/
-    // idp permission modules, and the integrations children read them directly.
-    const { page, close } = await openAs(browser, "oss", {
-      stripModules: true,
+    let errors: string[] = [];
+    const { page, close } = await openAsOwner(browser, (p) => {
+      errors = collectPageErrors(p);
     });
-    const errors = collectPageErrors(page);
     try {
       await navigateTo(page, "/integrations");
 
-      await expect(
-        page.getByText("Identity Provider Sync").first(),
-      ).toBeVisible();
-      await expect(page.getByText("MDM & EDR").first()).toBeVisible();
+      await expect(page.getByText("You don't have access to")).toBeVisible();
+      await expect(page.getByText("Identity Provider Sync")).toHaveCount(0);
+      await expect(page.getByText("MDM & EDR")).toHaveCount(0);
+      await expect(page.getByTestId("self-hosted-upgrade-cta")).toHaveCount(0);
+      await expect(page.getByText("Get a License")).toHaveCount(0);
 
       expect(
         errors,
@@ -102,22 +99,26 @@ test.describe.serial("Edition gating @edition @test-build", () => {
     }
   });
 
-  test("integrations renders without crashing on oss (teaser + upsell)", async ({
+  test("self-hosted pages do not probe for a commercial license", async ({
     browser,
   }) => {
-    const { page, close } = await openAs(browser, "oss");
-    const errors = collectPageErrors(page);
+    let errors: string[] = [];
+    let requested: string[] = [];
+    const { page, close } = await openAsOwner(browser, (p) => {
+      errors = collectPageErrors(p);
+      requested = collectRequests(p, [
+        "/integrations/event-streaming",
+        "/peers/edr/bypassed",
+      ]);
+    });
     try {
-      await navigateTo(page, "/integrations");
+      await navigateTo(page, "/peers");
 
-      // Tabs render (the crash happened while rendering these children).
-      await expect(
-        page.getByText("Identity Provider Sync").first(),
-      ).toBeVisible();
-      await expect(page.getByText("MDM & EDR").first()).toBeVisible();
-
-      // Self-hosted upsell CTA is present.
-      await expect(page.getByTestId(SELF_HOSTED_CTA).first()).toBeVisible();
+      expect(
+        requested,
+        `unexpected premium requests: ${requested.join(" | ")}`,
+      ).toHaveLength(0);
+      await expect(page.getByText("Get a License")).toHaveCount(0);
 
       expect(
         errors,
@@ -128,42 +129,23 @@ test.describe.serial("Edition gating @edition @test-build", () => {
     }
   });
 
-  test("integrations renders unlocked on licensed (no upsell)", async ({
+  test("traffic events stays unavailable without the traffic_events permission", async ({
     browser,
   }) => {
-    const { page, close } = await openAs(browser, "licensed");
-    const errors = collectPageErrors(page);
-    try {
-      await navigateTo(page, "/integrations");
-
-      await expect(
-        page.getByText("Identity Provider Sync").first(),
-      ).toBeVisible();
-
-      // Licensed self-hosted unlocks features: no upsell CTA.
-      await expect(page.getByTestId(SELF_HOSTED_CTA)).toHaveCount(0);
-
-      expect(
-        errors,
-        `unexpected runtime errors: ${errors.join(" | ")}`,
-      ).toHaveLength(0);
-    } finally {
-      await close();
-    }
-  });
-
-  test("traffic events is locked with cloud upgrade CTA on cloud free", async ({
-    browser,
-  }) => {
-    const { page, close } = await openAs(browser, "cloud");
-    const errors = collectPageErrors(page);
+    let errors: string[] = [];
+    let requested: string[] = [];
+    const { page, close } = await openAsOwner(browser, (p) => {
+      errors = collectPageErrors(p);
+      requested = collectRequests(p, ["/events/network-traffic"]);
+    });
     try {
       await navigateTo(page, "/events/traffic");
 
-      // Cloud free plan locks the feature with a trial/upgrade CTA, not the
-      // self-hosted license CTA.
-      await expect(page.getByText(START_TRIAL).first()).toBeVisible();
-      await expect(page.getByTestId(SELF_HOSTED_CTA)).toHaveCount(0);
+      await expect(page.getByText("You don't have access to")).toBeVisible();
+      await expect(
+        page.getByText("You don't have access to Traffic Events"),
+      ).toBeVisible();
+      expect(requested).toHaveLength(0);
 
       expect(
         errors,
@@ -174,36 +156,20 @@ test.describe.serial("Edition gating @edition @test-build", () => {
     }
   });
 
-  test("traffic events is locked with self-hosted CTA on oss", async ({
+  test("peer approval toggle is available with settings.update", async ({
     browser,
   }) => {
-    const { page, close } = await openAs(browser, "oss");
-    const errors = collectPageErrors(page);
+    let errors: string[] = [];
+    const { page, close } = await openAsOwner(browser, (p) => {
+      errors = collectPageErrors(p);
+    });
     try {
-      await navigateTo(page, "/events/traffic");
+      await navigateTo(page, "/settings");
 
-      await expect(page.getByTestId(SELF_HOSTED_CTA).first()).toBeVisible();
-      await expect(page.getByText(START_TRIAL)).toHaveCount(0);
-
-      expect(
-        errors,
-        `unexpected runtime errors: ${errors.join(" | ")}`,
-      ).toHaveLength(0);
-    } finally {
-      await close();
-    }
-  });
-
-  test("traffic events is unlocked on licensed (no upsell)", async ({
-    browser,
-  }) => {
-    const { page, close } = await openAs(browser, "licensed");
-    const errors = collectPageErrors(page);
-    try {
-      await navigateTo(page, "/events/traffic");
-
-      await expect(page.getByTestId(SELF_HOSTED_CTA)).toHaveCount(0);
-      await expect(page.getByText(START_TRIAL)).toHaveCount(0);
+      const toggle = page.getByTestId("peer-approval");
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toBeEnabled();
+      await expect(page.getByText("Available on")).toHaveCount(0);
 
       expect(
         errors,

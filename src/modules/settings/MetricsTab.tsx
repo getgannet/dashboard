@@ -51,7 +51,7 @@ export default function MetricsTab({ account }: Readonly<Props>) {
         <div>
           <h1 className={"mt-0"}>Metrics</h1>
           <Paragraph className={"block"}>
-            Share client performance metrics to help us improve NetBird.{" "}
+            Share client performance metrics to help us improve Gannet.{" "}
             <InlineLink
               href={"https://docs.netbird.io/manage/client-metrics"}
               target={"_blank"}

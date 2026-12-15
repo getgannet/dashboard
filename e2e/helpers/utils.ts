@@ -70,23 +70,6 @@ export async function applyRadioTableFilter(
 }
 
 /**
- * Call before navigating. The override persists for the whole browser context
- * and the page is shared per worker, so edition-dependent specs must set it.
- */
-export async function setTestEdition(
-  page: Page,
-  edition: "cloud" | "licensed" | "oss",
-) {
-  await page.evaluate((ed) => {
-    try {
-      window.localStorage.setItem("netbird-test-edition", ed);
-    } catch (e) {
-      /* storage unavailable */
-    }
-  }, edition);
-}
-
-/**
  * Some Radix modals leave scroll-lock, `pointer-events: none` or a stale
  * overlay div behind, blocking the entire page.
  */

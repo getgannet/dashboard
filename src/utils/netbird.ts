@@ -22,8 +22,6 @@ export const getScimBaseUrl = () => {
   return origin.replace(/\/+$/, "") + "/api/scim/v2";
 };
 
-export type Edition = "cloud" | "licensed" | "oss";
-
 // testOnboardingEnabled lets e2e tests opt into rendering the onboarding flow,
 // which is disabled by default in the test build so it doesn't interfere with
 // other specs. Inert outside test builds (the APP_ENV check is tree-shaken).
@@ -51,41 +49,12 @@ export const e2eHooksEnabled = (): boolean => {
   }
 };
 
-// testEditionOverride lets e2e tests drive cloud/licensed/oss behavior against
-// the test build by setting localStorage. It is inert outside test builds,
-// where the APP_ENV check is replaced at compile time and tree-shaken away.
-export const testEditionOverride = (): Edition | undefined => {
-  if (process.env.APP_ENV !== "test") return undefined;
-  if (typeof window === "undefined") return undefined;
-  try {
-    const value = window.localStorage.getItem("netbird-test-edition");
-    if (value === "cloud" || value === "licensed" || value === "oss") {
-      return value;
-    }
-  } catch (e) {
-    return undefined;
-  }
-  return undefined;
-};
-
 // isNetBirdCloud returns true when the dashboard runs on the NetBird-managed
 // cloud infrastructure (billing, MSP, trial, hosted integrations).
-// The hostname fallback keeps deployments without NETBIRD_CLOUD working.
+// Gannet is a single self-hosted open-source edition: NETBIRD_CLOUD is unset,
+// so cloud-only paths stay inert.
 export const isNetBirdCloud = () => {
-  const override = testEditionOverride();
-  if (override) return override === "cloud";
-  if (process.env.APP_ENV === "test") return true;
-  if (config.cloud) return true;
-  return false;
-};
-
-// hasLicensedFlag returns true when the deployment declares a self-hosted
-// license via NETBIRD_LICENSED. Cloud is always licensed. Deployments without
-// the flag are detected at runtime via useIsLicensed.
-export const hasLicensedFlag = () => {
-  const override = testEditionOverride();
-  if (override) return override !== "oss";
-  return config.licensed || isNetBirdCloud();
+  return config.cloud;
 };
 
 // testAgentNetworkOverride lets e2e tests drive the deployment flags

@@ -45,14 +45,14 @@ export const EDRSyncIntervalInput = ({
           content={
             <div className={"max-w-xs text-xs"}>
               Example: This property is set to 1 minute. If Jane&apos;s laptop
-              stops meeting the requirements in {name}, NetBird picks up the
+              stops meeting the requirements in {name}, Gannet picks up the
               change on its next check, within 1 minute, and blocks network
               access.
             </div>
           }
         >
           <HelpText className={"max-w-sm mt-1"}>
-            How often NetBird checks {name} for device status{" "}
+            How often Gannet checks {name} for device status{" "}
             <span className={"whitespace-nowrap"}>
               changes.
               <IconInfoCircle

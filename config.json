@@ -16,7 +16,6 @@
   "googleTagManagerID": "$NETBIRD_GOOGLE_TAG_MANAGER_ID",
   "authServiceUrl": "$NETBIRD_AUTH_SERVICE_URL",
   "wasmPath": "$NETBIRD_WASM_PATH",
-  "licensed": "$NETBIRD_LICENSED",
   "cloud": "$NETBIRD_CLOUD",
   "agentNetworkOnly": "$NETBIRD_AGENT_NETWORK_ONLY",
   "agentNetworkEnabled": "$NETBIRD_AGENT_NETWORK_ENABLED",

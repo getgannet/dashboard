@@ -24,7 +24,7 @@ export default function Networks() {
       <div className={"p-default py-6"}>
         <h1 ref={headingRef}>Networks</h1>
         <Paragraph>
-          Access internal resources in LANs and VPCs without installing NetBird
+          Access internal resources in LANs and VPCs without installing Gannet
           on every machine.{" "}
           <InlineLink
             href={"https://docs.netbird.io/how-to/networks"}

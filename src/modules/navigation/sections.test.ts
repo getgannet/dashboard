@@ -171,7 +171,8 @@ describe("hasNetworkingAccess", () => {
     [{ services: { read: true } }, true],
     [{ dns: { read: true } }, true],
     [{ nameservers: { read: true } }, true],
-    [{ events: { read: true } }, true],
+    [{ traffic_events: { read: true } }, true],
+    [{ events: { read: true } }, false],
   ])("%j is %s", (permission, expected) => {
     expect(hasNetworkingAccess(permission)).toBe(expected);
   });
@@ -279,7 +280,7 @@ describe("section state", () => {
 
 describe("accountPageAccess", () => {
   it("shows nothing without account grants (user role, Agent Network roles)", () => {
-    expect(accountPageAccess({ permission: {}, cloud: false })).toEqual({
+    expect(accountPageAccess({ permission: {} })).toEqual({
       settings: false,
       integrations: false,
       auditEvents: false,
@@ -287,28 +288,21 @@ describe("accountPageAccess", () => {
     expect(
       accountPageAccess({
         permission: { "agent_network.usage": { read: true } },
-        cloud: true,
       }),
     ).toEqual({ settings: false, integrations: false, auditEvents: false });
   });
 
-  it("lets Settings readers manage integrations on self-hosted only", () => {
+  it("does not show Integrations to Settings readers without an integration grant", () => {
     const permission = { settings: { read: true } };
-    expect(accountPageAccess({ permission, cloud: false }).integrations).toBe(
-      true,
-    );
-    expect(accountPageAccess({ permission, cloud: true }).integrations).toBe(
-      false,
-    );
+    expect(accountPageAccess({ permission }).integrations).toBe(false);
   });
 
   it.each(["edr", "idp", "event_streaming"] as const)(
-    "shows Integrations for %s readers on Cloud",
+    "shows Integrations for %s readers",
     (module) => {
       expect(
         accountPageAccess({
           permission: { [module]: { read: true } },
-          cloud: true,
         }).integrations,
       ).toBe(true);
     },
@@ -318,7 +312,6 @@ describe("accountPageAccess", () => {
     expect(
       accountPageAccess({
         permission: { events: { read: true } },
-        cloud: false,
       }),
     ).toEqual({ settings: false, integrations: false, auditEvents: true });
   });

@@ -12,10 +12,10 @@ interface Props {
   // viewOnly hides input actions and shows a "View-only" badge.
   viewOnly?: boolean;
   // external marks a session served by a third-party VNC server, which
-  // NetBird did not authenticate and the peer's user was not asked to
+  // Gannet did not authenticate and the peer's user was not asked to
   // approve. Shown for as long as the session lasts, outside the part of the
   // toolbar that collapses, because an operator who cannot see it will assume
-  // the guarantees of the NetBird path.
+  // the guarantees of the Gannet path.
   external?: boolean;
 }
 
@@ -126,7 +126,7 @@ export default function VNCToolbar({
         {external && (
           <span
             className="text-[10px] leading-none text-amber-200 px-1.5 py-1 rounded-b bg-amber-900/70 border-x border-b border-amber-700/60 whitespace-nowrap"
-            title="External VNC server. Not authenticated by NetBird, and the peer's user was not asked to approve this session."
+            title="External VNC server. Not authenticated by Gannet, and the peer's user was not asked to approve this session."
           >
             External VNC
           </span>

@@ -29,7 +29,7 @@ export const PeerExitNodeMenuItem = ({ peer, onSelect }: Readonly<Props>) => {
     <FullTooltip
       content={
         <div className={"text-xs max-w-xs"}>
-          Update NetBird on this peer to v0.36.6 or later to use it as an exit
+          Update Gannet on this peer to v0.36.6 or later to use it as an exit
           node.
         </div>
       }

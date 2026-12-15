@@ -5,8 +5,6 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
 import { useAccount } from "@/modules/account/useAccount";
-import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
-import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { OktaSSOIntegrationCard } from "@/modules/integrations/sso/okta/OktaSSOIntegrationCard";
 
 export default function SSOTab() {
@@ -32,24 +30,18 @@ export default function SSOTab() {
           </InlineLink>
         </Paragraph>
 
-        <LockedFeatureInfoCard
-          featureText={"Identity Provider (IdP) Sync"}
-          feature={"IDP_SYNC"}
-        />
-
-        <LockedFeatureOverlay feature={"IDP_SYNC"}>
-          <div className={"gap-6 mt-6 flex flex-wrap"}>
-            {!account ? (
-              <>
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-                <SkeletonIntegration loadingHeight={196} />
-              </>
-            ) : (
-              <>
-                <OktaSSOIntegrationCard />
-                {/* <OidcIntegrationCard
+        <div className={"gap-6 mt-6 flex flex-wrap"}>
+          {!account ? (
+            <>
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+              <SkeletonIntegration loadingHeight={196} />
+            </>
+          ) : (
+            <>
+              <OktaSSOIntegrationCard />
+              {/* <OidcIntegrationCard
                   name={"Keycloak"}
                   description={
                     "Keycloak is an open source identity and access management solution."
@@ -61,7 +53,7 @@ export default function SSOTab() {
                     "https://mydomain.com/realms/myrealm/.well-known/openid-configuration"
                   }
                 />*/}
-                {/*  <OidcIntegrationCard
+              {/*  <OidcIntegrationCard
                   name={"JumpCloud"}
                   description={
                     "A unified identity, device, and access management platform."
@@ -73,10 +65,9 @@ export default function SSOTab() {
                     "https://id.mydomain.com/.well-known/openid-configuration"
                   }
                 />*/}
-              </>
-            )}
-          </div>
-        </LockedFeatureOverlay>
+            </>
+          )}
+        </div>
       </div>
     </Tabs.Content>
   );

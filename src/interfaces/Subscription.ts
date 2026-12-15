@@ -1,5 +1,14 @@
-import { PlanFeatures } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { Currency } from "@/interfaces/Plan";
+
+export enum PlanFeatures {
+  IDP_SYNC = "IDP_SYNC",
+  DEVICE_APPROVALS = "DEVICE_APPROVALS",
+  EDR = "EDR",
+  POSTURE_CHECKS = "POSTURE_CHECKS",
+  EVENT_STREAMING = "EVENT_STREAMING",
+  MSP = "MSP",
+  TRAFFIC_EVENTS = "TRAFFIC_EVENTS",
+}
 
 export interface Subscription {
   active: boolean;

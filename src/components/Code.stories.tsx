@@ -16,7 +16,7 @@ export const Blocks: StoryObj = {
       <Row label={"default"} className={"w-[520px]"}>
         <div className={"w-full"} data-capture={""}>
           <Code>
-            <Code.Comment># Install NetBird</Code.Comment>
+            <Code.Comment># Install Gannet</Code.Comment>
             <Code.Line>
               curl -fsSL https://pkgs.netbird.io/install.sh | sh
             </Code.Line>

@@ -1,7 +1,6 @@
 import useFetchApi, { useApiCall } from "@utils/api";
 import { useSWRConfig } from "swr";
 import { usePermissions } from "@/contexts/PermissionsProvider";
-import { useIsLicensed } from "@/hooks/useIsLicensed";
 
 export interface BypassResponse {
   peer_id: string;
@@ -10,18 +9,18 @@ export interface BypassResponse {
 const BYPASSED_PATH = "/peers/edr/bypassed";
 
 export const useBypassedPeers = () => {
-  // EDR bypass is a licensed feature; the endpoint is not served on
-  // open-source deployments, so skip the call there entirely.
-  const { isLicensed } = useIsLicensed();
+  const { permission } = usePermissions();
+  // The endpoint is backed by the EDR module. Deployments without that
+  // permission module (missing modules default to denied) skip the call.
   const { data, isLoading, mutate } = useFetchApi<BypassResponse[]>(
     BYPASSED_PATH,
     true,
     true,
-    isLicensed,
+    !!permission?.edr?.read,
   );
 
-  // The endpoint can resolve to a non-array (e.g. an error body) on
-  // self-hosted/unlicensed deployments; coerce so `.map` never throws.
+  // The endpoint can resolve to a non-array (e.g. an error body); coerce so
+  // `.map` never throws.
   const bypassedPeers = Array.isArray(data) ? data : [];
   const bypassedPeerIds = new Set(bypassedPeers.map((p) => p.peer_id));
 

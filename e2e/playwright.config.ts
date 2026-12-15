@@ -21,7 +21,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 1,
   workers: process.env.CI ? 2 : 4,
-  grepInvert: isDeployedTarget ? deployedGrepInvert() : undefined,
+  // The local build is the single open-source self-hosted edition, so cloud
+  // management API specs only run against a deployed cloud target.
+  grepInvert: isDeployedTarget ? deployedGrepInvert() : /@cloud/,
   reporter: process.env.CI
     ? [
         ["github"],

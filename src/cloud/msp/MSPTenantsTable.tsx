@@ -24,8 +24,6 @@ import { TenantPlanCostCell } from "@/cloud/msp/table/TenantPlanCostCell";
 import { TenantUsersCell } from "@/cloud/msp/table/TenantUsersCell";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { LockedFeatureInfoCard } from "@/modules/billing/locked-feature/LockedFeatureInfoCard";
-import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { useMSP } from "@/cloud/msp/contexts/MSPProvider";
 
 const TenantsTableColumns: ColumnDef<Tenant>[] = [
@@ -165,18 +163,7 @@ export default function MSPTenantsTable({
 
   return (
     <>
-      <LockedFeatureInfoCard
-        className={"px-4 sm:px-6 md:px-8 mt-0 mb-8"}
-        featureText={"Managing Tenants"}
-        feature={"MSP"}
-        offerTrial={false}
-      />
-
-      <LockedFeatureOverlay
-        opacity={tenants && tenants?.length > 0 ? 35 : 60}
-        feature={"MSP"}
-      >
-        <DataTable
+      <DataTable
           headingTarget={headingTarget}
           useRowId={true}
           text={"Tenants"}
@@ -249,8 +236,7 @@ export default function MSPTenantsTable({
               </>
             );
           }}
-        </DataTable>
-      </LockedFeatureOverlay>
+      </DataTable>
     </>
   );
 }
@@ -264,4 +250,3 @@ const AddTenantButton = () => {
     </Button>
   );
 };
-

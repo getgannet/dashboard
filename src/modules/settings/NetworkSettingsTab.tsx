@@ -223,7 +223,7 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
               <div className={"w-full"}>
                 <Input
                   placeholder={
-                    isNetBirdCloud() ? "netbird.cloud" : "netbird.selfhosted"
+                    isNetBirdCloud() ? "netbird.cloud" : "gannet.selfhosted"
                   }
                   errorTooltip={true}
                   errorTooltipPosition={"top"}
@@ -341,7 +341,9 @@ function NetworkSettingsTabContent({ account }: Readonly<Props>) {
             }
             disabled={!permission.settings.update}
           />
-          {account && <TrafficEventSetting account={account} />}
+          {account && permission.traffic_events.read && (
+            <TrafficEventSetting account={account} />
+          )}
         </div>
       </div>
     </Tabs.Content>

@@ -121,14 +121,14 @@ const LimitReachedContent = () => {
         </div>
         <ModalFooter separator={false} className={"gap-x-2 mt-1"}>
           <a
-            href={
-              "mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Account%20Limit%20Reached"
-            }
+            href={"https://github.com/getgannet/dashboard/issues"}
+            target={"_blank"}
+            rel={"noopener noreferrer"}
             className={"w-full"}
           >
             <Button className={"w-full"} variant={"secondary"}>
               <MailIcon size={15} className={"shrink-0"} />
-              Get Support
+              Open an Issue
             </Button>
           </a>
           <Button

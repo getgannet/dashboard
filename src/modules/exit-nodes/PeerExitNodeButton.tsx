@@ -43,7 +43,7 @@ export const PeerExitNodeButton = ({ peer }: Readonly<Props>) => {
             ) : isSupported ? (
               "Route internet traffic through this peer by adding it to a new exit node."
             ) : (
-              "Update NetBird on this peer to v0.36.6 or later to use it as an exit node."
+              "Update Gannet on this peer to v0.36.6 or later to use it as an exit node."
             )}
           </div>
         }

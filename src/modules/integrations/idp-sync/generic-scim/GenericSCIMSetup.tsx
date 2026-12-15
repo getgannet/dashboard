@@ -194,8 +194,8 @@ export function SetupContent({
 
       <IntegrationModalHeader
         image={image || integrationImage}
-        title={`Connect NetBird with ${name}`}
-        description={`Start syncing your users and groups from ${name} to NetBird. Follow the steps below to get started.`}
+        title={`Connect Gannet with ${name}`}
+        description={`Start syncing your users and groups from ${name} to Gannet. Follow the steps below to get started.`}
       />
 
       {step === -1 && (
@@ -228,16 +228,14 @@ export function SetupContent({
           </p>
 
           <p className={"mt-2 !text-nb-gray-300"}>
-            If your identity provider is not listed in our documentation contact
-            us at{" "}
+            If your identity provider is not listed in our documentation, open
+            an issue at{" "}
             <InlineLink
               className={"inline"}
               target={"_blank"}
-              href={
-                "mailto:support@netbird.io?subject=Request%20for%20Assistance%3A%20Custom%20Identity%20Provider"
-              }
+              href={"https://github.com/getgannet/dashboard/issues"}
             >
-              support@netbird.io
+              github.com/getgannet/dashboard/issues
             </InlineLink>
           </p>
           {!genericConnection && !isSSOLoading && isAuth0() && (
@@ -309,7 +307,7 @@ export function SetupContent({
             data={[
               {
                 label: "Name",
-                value: "NetBird",
+                value: "Gannet",
               },
               {
                 label: "API Type",

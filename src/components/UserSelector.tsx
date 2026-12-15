@@ -209,7 +209,9 @@ export const UserListItem = ({
           )}
         >
           <TextWithTooltip
-            text={user?.email || "NetBird"}
+            text={
+              user?.email === "NetBird" ? "Gannet" : user?.email || "Gannet"
+            }
             maxChars={maxChars}
           />
         </span>

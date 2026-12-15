@@ -191,8 +191,8 @@ const PlansAndBillingTabContent = () => {
         <div className={"max-w-3xl"}>
           <h2>
             {subscription?.active
-              ? "Update your NetBird Plan"
-              : "Upgrade your NetBird Plan"}
+              ? "Update your Gannet Plan"
+              : "Upgrade your Gannet Plan"}
           </h2>
 
           <Paragraph>
@@ -204,7 +204,7 @@ const PlansAndBillingTabContent = () => {
           </Paragraph>
           <Paragraph>
             Find out which{" "}
-            <InlineLink href={"https://netbird.io/pricing"} target={"_blank"}>
+            <InlineLink href={"https://getgannet.org"} target={"_blank"}>
               Pricing Plan
               <ExternalLinkIcon size={12} />
             </InlineLink>

@@ -309,9 +309,9 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               />
             </Label>
             <HelpText>
-              Configure how NetBird clients receive update notifications. When
+              Configure how clients receive update notifications. When
               enabled, users will be prompted to install the selected version.
-              This requires at least NetBird{" "}
+              This requires at least NetBird client{" "}
               <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.61.0</span>.{" "}
               <InlineLink
                 href={"https://docs.netbird.io/manage/peers/auto-update"}
@@ -370,7 +370,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                   />
                 }
               >
-                Enabling automatic updates will restart the NetBird client
+                Enabling automatic updates will restart the client
                 during updates, which can temporarily disrupt active
                 connections. Use with caution in production environments.
               </Callout>
@@ -393,7 +393,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
               stricter of this and their local setting. Permissive uses ML-KEM
               where both peers support it; Strict requires it for every
               connection, so peers without ML-KEM can&apos;t connect. Requires
-              NetBird{" "}
+              NetBird client{" "}
               <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.85.0</span> or later.{" "}
               <InlineLink
                 href={
@@ -439,8 +439,8 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
                 Expose Services from CLI
               </Label>
               <HelpText>
-                Allow peers to expose local services through the NetBird reverse
-                proxy using the CLI. <br /> This requires at least NetBird{" "}
+                Allow peers to expose local services through the Gannet reverse
+                proxy using the CLI. <br /> This requires at least NetBird client{" "}
                 <span className={"text-nb-gray-100 dark:text-white font-medium"}>v0.66.0</span>.{" "}
                 <InlineLink
                   href={
@@ -497,7 +497,7 @@ function ClientSettingsTabContent({ account }: Readonly<Props>) {
             </Label>
 
             <HelpText>
-              Instead of maintaining always-on connections, NetBird activates
+              Instead of maintaining always-on connections, Gannet activates
               them on-demand based on activity or signaling. This requires
               NetBird client v0.50.1 or higher.{" "}
               <InlineLink

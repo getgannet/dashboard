@@ -7,7 +7,7 @@
  * test build by default; each test opts in via the `netbird-test-onboarding`
  * localStorage flag (see testOnboardingEnabled in src/utils/netbird.ts), and
  * GET /accounts is rewritten to drive the account's onboarding + settings
- * state (same interception approach as edition-gating.spec.ts).
+ * state.
  */
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { loginToApp } from "../helpers/auth";
@@ -76,7 +76,6 @@ async function openOnboarding(
     source?: boolean;
     account: AccountState;
     delayMs?: number;
-    edition?: string;
     expectOnboarding?: boolean;
   },
 ): Promise<{ page: Page; close: () => Promise<void> }> {
@@ -84,7 +83,7 @@ async function openOnboarding(
     storageState: "e2e/fixtures/auth/owner.json",
   });
   await context.addInitScript(
-    ([sourceKey, sourceValue, withSource, edition]) => {
+    ([sourceKey, sourceValue, withSource]) => {
       try {
         window.localStorage.setItem("netbird-test-onboarding", "true");
         if (withSource) {
@@ -93,16 +92,12 @@ async function openOnboarding(
             sourceValue as string,
           );
         }
-        if (edition) {
-          window.localStorage.setItem("netbird-test-edition", edition as string);
-        }
       } catch (e) {}
     },
     [
       SIGNUP_SOURCE_KEY,
       AGENT_NETWORK_SOURCE,
       !!opts.source,
-      opts.edition ?? "",
     ] as const,
   );
   const page = await context.newPage();
@@ -138,7 +133,7 @@ test.describe.serial("Onboarding form selection @onboarding @test-build", () => 
     }
   });
 
-  test("a plain new cloud account shows the regular onboarding form", async ({
+  test("a plain new account shows the regular onboarding form", async ({
     browser,
   }) => {
     const { page, close } = await openOnboarding(browser, {
@@ -173,7 +168,6 @@ test.describe.serial("Onboarding form selection @onboarding @test-build", () => 
   }) => {
     const { page, close } = await openOnboarding(browser, {
       source: false,
-      edition: "oss",
       account: { onboardingFlowPending: true },
     });
     try {
@@ -182,11 +176,11 @@ test.describe.serial("Onboarding form selection @onboarding @test-build", () => 
       // The signup survey relies on a JWT domain claim self-hosted IdPs don't
       // emit, so the flow skips it and opens on the intent step. Scoped to the
       // form: the dashboard behind the modal has its own "Get Started with
-      // NetBird" heading, and getByText matches case-insensitively.
+      // Gannet" heading, and getByText matches case-insensitively.
       await expect(
         page
           .getByTestId(REGULAR_FORM)
-          .getByRole("heading", { name: "Get started with NetBird" }),
+          .getByRole("heading", { name: "Get started with Gannet" }),
       ).toBeVisible();
     } finally {
       await close();
@@ -198,7 +192,6 @@ test.describe.serial("Onboarding form selection @onboarding @test-build", () => 
   }) => {
     const { page, close } = await openOnboarding(browser, {
       source: false,
-      edition: "oss",
       account: { signupFormPending: true },
       expectOnboarding: false,
     });

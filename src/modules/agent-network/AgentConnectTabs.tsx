@@ -204,7 +204,7 @@ const PROMPT = "Say hello in one word.";
 const MAX_TOKENS = 32;
 
 // sdkLines calls the SDK of the example's API shape. Both SDKs insist on an
-// API key, which NetBird swaps for the provider's.
+// API key, which Gannet swaps for the provider's.
 function sdkLines({ api, model }: ConnectExample, baseUrl: string): string[] {
   const messages = `    messages=[{"role": "user", "content": "${PROMPT}"}],`;
   if (api === "anthropic") {
@@ -287,7 +287,7 @@ function openCodeLines({ api, model }: ConnectExample, baseUrl: string) {
           api === "anthropic"
             ? "@ai-sdk/anthropic"
             : "@ai-sdk/openai-compatible",
-        name: "NetBird",
+        name: "Gannet",
         options: { baseURL: `${baseUrl}/v1`, apiKey: "not-needed" },
         models: { [model]: {} },
       },
@@ -652,7 +652,7 @@ export function AgentConnectTabs({
                     `model_provider = "netbird"`,
                     ``,
                     `[model_providers.netbird]`,
-                    `name = "NetBird"`,
+                    `name = "Gannet"`,
                     `base_url = "${openaiBase}"`,
                     `wire_api = "responses"`,
                   ]}
@@ -718,7 +718,7 @@ export function AgentConnectTabs({
               // Kimi CLI reads providers from ~/.kimi/config.toml. Unlike
               // Claude Code, its "anthropic" provider type needs the bare
               // endpoint — no /anthropic prefix in base_url; api_key is a
-              // placeholder since NetBird injects the real key server-side.
+              // placeholder since Gannet injects the real key server-side.
               title={
                 <>
                   Add to <ConfigPath path={"~/.kimi/config.toml"} />

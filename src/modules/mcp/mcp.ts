@@ -124,7 +124,7 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#claude-code`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: "Open your terminal and add the Gannet MCP Server",
         code: `claude mcp add --transport http netbird "${url}"`,
       },
       { text: "Start Claude Code and open the MCP menu", code: "/mcp" },
@@ -139,8 +139,8 @@ export const getMcpClients = (url: string): McpClient[] => [
       {
         text: "In Claude Desktop or claude.ai, open `Customize` > `Connectors` and add a custom connector",
       },
-      { text: "Name it ``NetBird`` and paste this URL", code: url },
-      { text: "Click `Connect` and sign in to NetBird" },
+      { text: "Name it ``Gannet`` and paste this URL", code: url },
+      { text: "Click `Connect` and sign in to Gannet" },
     ],
   },
   {
@@ -149,7 +149,7 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#codex`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: "Open your terminal and add the Gannet MCP Server",
         code: `codex mcp add netbird --url "${url}"`,
       },
       {
@@ -164,7 +164,7 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#cursor`,
     steps: [
       {
-        text: "Add the NetBird server to ``~/.cursor/mcp.json``",
+        text: "Add the Gannet server to ``~/.cursor/mcp.json``",
         code: JSON.stringify({ mcpServers: { netbird: { url } } }, null, 2),
       },
       { text: "Open the MCP settings in Cursor and sign in for `netbird`" },
@@ -176,7 +176,7 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#vs-code`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: "Open your terminal and add the Gannet MCP Server",
         code: `code --add-mcp '${JSON.stringify({
           name: "netbird",
           type: "http",
@@ -194,10 +194,10 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#gemini-cli`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: "Open your terminal and add the Gannet MCP Server",
         code: `gemini mcp add --scope user --transport http netbird "${url}"`,
       },
-      { text: "In Gemini CLI, sign in to NetBird", code: "/mcp auth netbird" },
+      { text: "In Gemini CLI, sign in to Gannet", code: "/mcp auth netbird" },
     ],
   },
   {

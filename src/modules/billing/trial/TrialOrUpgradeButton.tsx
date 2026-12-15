@@ -3,16 +3,13 @@ import FullTooltip from "@components/FullTooltip";
 import { IconHelpCircle } from "@tabler/icons-react";
 import { cn } from "@utils/helpers";
 import { isNetBirdCloud } from "@utils/netbird";
-import { ExternalLinkIcon, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { useState } from "react";
-import { PlanFeatures } from "@/cloud/cloud-hooks/useIsFeatureLocked";
 import { useTrial } from "@/cloud/cloud-hooks/useTrial";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
-import { PlanTier } from "@/interfaces/Subscription";
-import { useAgentNetworkMode } from "@/modules/agent-network/useAgentNetworkMode";
-import { getLicenseUrl } from "@/modules/billing/trial/licenseUrl";
+import { PlanFeatures, PlanTier } from "@/interfaces/Subscription";
 
 type Props = {
   plan?: PlanTier;
@@ -132,42 +129,10 @@ export const TrialOrUpgradeButton = ({
     );
   };
 
-  if (!isNetBirdCloud())
-    return <SelfHostedUpgradeButton variant={variant} feature={feature} />;
+  if (!isNetBirdCloud()) return;
   if (!isOwnerOrAdmin) return <RegularUserContent />;
   if (!isTrialAvailable) return <PlansAndBillingButton />;
   if (!offerTrial) return <PlansAndBillingButton />;
   if (!canUpgrade && isTooltip) return <PlansAndBillingButton />;
   return <TrialButton />;
-};
-
-export const SelfHostedUpgradeButton = ({
-  variant = "primary",
-  feature,
-}: {
-  variant?: "primary" | "white";
-  feature?: keyof typeof PlanFeatures;
-}) => {
-  const { only: agentNetworkOnly } = useAgentNetworkMode();
-  const href = getLicenseUrl({ feature, agentNetworkOnly });
-  return (
-    <div className={"relative top-1 min-w-[160px]"}>
-      <a
-        href={href}
-        target={"_blank"}
-        rel={"noopener noreferrer"}
-        className={"w-full"}
-      >
-        <Button
-          size={"xs"}
-          variant={variant}
-          className={cn("w-full h-[34px]")}
-          data-testid={"self-hosted-upgrade-cta"}
-        >
-          Get a License
-          <ExternalLinkIcon size={13} className={"shrink-0"} />
-        </Button>
-      </a>
-    </div>
-  );
 };

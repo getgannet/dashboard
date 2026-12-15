@@ -34,6 +34,7 @@ const MODULE_KEYS: Array<keyof Permissions["modules"]> = [
   "edr",
   "event_streaming",
   "idp",
+  "traffic_events",
   "msp",
   "tenants",
   "proxy",

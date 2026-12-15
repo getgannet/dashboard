@@ -22,49 +22,60 @@ import { isNetBirdCloud } from "@utils/netbird";
 export default function Integrations() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
-  const [tab, setTab] = useState(currentTab || "identity-provider");
   const account = useAccount();
   const { permission } = usePermissions();
+  const canIdpSync = !!permission?.idp?.read;
+  const canEventStreaming = !!permission?.event_streaming?.read;
+  const canEdr = !!permission?.edr?.read;
+  const defaultTab = canIdpSync
+    ? "identity-provider"
+    : canEventStreaming
+      ? "event-streaming"
+      : canEdr
+        ? "edr"
+        : "identity-provider";
+  const [tab, setTab] = useState(currentTab || defaultTab);
 
   return (
     <PageContainer>
       <VerticalTabs value={tab} onChange={setTab}>
         <VerticalTabs.List>
-          <VerticalTabs.Trigger value="identity-provider">
-            <FingerprintIcon size={14} />
-            Identity Provider Sync
-          </VerticalTabs.Trigger>
+          {canIdpSync && (
+            <VerticalTabs.Trigger value="identity-provider">
+              <FingerprintIcon size={14} />
+              Identity Provider Sync
+            </VerticalTabs.Trigger>
+          )}
 
-          {isNetBirdCloud() && (
+          {isNetBirdCloud() && canIdpSync && (
             <VerticalTabs.Trigger value="sso">
               <KeyRoundIcon size={14} />
               Single Sign-On
             </VerticalTabs.Trigger>
           )}
 
-          <VerticalTabs.Trigger value="event-streaming">
-            <FileText size={14} />
-            Event Streaming
-          </VerticalTabs.Trigger>
-          <VerticalTabs.Trigger value="edr">
-            <ShieldCheckIcon size={15} />
-            MDM & EDR
-          </VerticalTabs.Trigger>
+          {canEventStreaming && (
+            <VerticalTabs.Trigger value="event-streaming">
+              <FileText size={14} />
+              Event Streaming
+            </VerticalTabs.Trigger>
+          )}
+          {canEdr && (
+            <VerticalTabs.Trigger value="edr">
+              <ShieldCheckIcon size={15} />
+              MDM & EDR
+            </VerticalTabs.Trigger>
+          )}
         </VerticalTabs.List>
         <RestrictedAccess
           page={"Integrations"}
-          hasAccess={
-            permission?.edr?.read ||
-            permission?.idp?.read ||
-            permission?.event_streaming?.read ||
-            (!isNetBirdCloud() && (permission?.settings?.read ?? false))
-          }
+          hasAccess={canIdpSync || canEventStreaming || canEdr}
         >
           <div className={"w-full"}>
-            <IdentityProviderTab />
-            <SSOTab />
-            <EventStreamingTab />
-            {account && <EDRTab account={account} />}
+            {canIdpSync && <IdentityProviderTab />}
+            {isNetBirdCloud() && canIdpSync && <SSOTab />}
+            {canEventStreaming && <EventStreamingTab />}
+            {account && canEdr && <EDRTab account={account} />}
           </div>
         </RestrictedAccess>
       </VerticalTabs>

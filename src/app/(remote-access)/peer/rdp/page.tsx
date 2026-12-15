@@ -98,7 +98,7 @@ function RDPSession({ peer, ipVersion }: Props) {
         status = NetBirdStatus.DISCONNECTED;
       } catch (error) {
         sendErrorNotification(
-          "NetBird Connection Error",
+          "Gannet Connection Error",
           (error as Error).message,
         );
         return;
@@ -115,7 +115,7 @@ function RDPSession({ peer, ipVersion }: Props) {
         setIsNetBirdConnecting(false);
       } catch (error) {
         sendErrorNotification(
-          "NetBird Connection Error",
+          "Gannet Connection Error",
           (error as Error).message,
         );
         setIsNetBirdConnecting(false);
@@ -149,7 +149,7 @@ function RDPSession({ peer, ipVersion }: Props) {
   }, [credentials, rdpHost, rdp, reset]);
 
   /**
-   * Establish RDP session when NetBird connection is ready
+   * Establish RDP session when Gannet connection is ready
    */
   useEffect(() => {
     if (

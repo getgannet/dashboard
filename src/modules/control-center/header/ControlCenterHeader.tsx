@@ -524,7 +524,7 @@ function FeedbackButton() {
   return (
     <div className={"absolute bottom-0 right-0 z-10 p-3 md:px-6 md:py-4"}>
       <a
-        href={"https://forms.gle/WURodsLqdsoRrgKHA"}
+        href={"https://github.com/getgannet/dashboard/issues"}
         target={"_blank"}
         rel={"noopener noreferrer"}
       >

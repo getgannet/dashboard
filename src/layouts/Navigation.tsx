@@ -3,7 +3,6 @@
 import { ScrollArea } from "@components/ScrollArea";
 import { SmallBadge } from "@components/ui/SmallBadge";
 import { cn } from "@utils/helpers";
-import { isNetBirdCloud } from "@utils/netbird";
 import * as React from "react";
 import AccessControlIcon from "@/assets/icons/AccessControlIcon";
 import ActivityIcon from "@/assets/icons/ActivityIcon";
@@ -82,7 +81,6 @@ export default function Navigation({
   });
   const accountPages = accountPageAccess({
     permission,
-    cloud: isNetBirdCloud(),
   });
   const shown = visibleSections({
     agentNetworkOnly,
@@ -411,7 +409,7 @@ const NetworkingItems = () => {
         label="Traffic Events"
         href={"/events/traffic"}
         exactPathMatch={true}
-        visible={permission.events.read}
+        visible={permission.traffic_events.read}
       />
     </>
   );
