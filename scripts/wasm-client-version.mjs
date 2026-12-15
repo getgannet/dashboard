@@ -2,14 +2,14 @@
 //
 // The default is a URL naming a netbird release. Two things can move it back:
 //
-//   - bump-netbird.yml, dispatched for every stable netbird tag, including a
-//     patch on an older release line (v0.81.6 tagged after v0.82.0). `newest`
-//     answers whether a tag is the newest stable netbird release, and the
-//     workflow opens a bump only when it is.
+//   - bump-netbird.yml (now disabled), dispatched for every stable netbird tag,
+//     including a patch on an older release line (v0.81.6 tagged after v0.82.0).
+//     `newest` answers whether a tag is the newest stable netbird release, and
+//     the workflow opens a bump only when it is.
 //   - an ordinary merge that resolves the line against an older main. `compare`
 //     answers whether a pull request lowers the default or points it at a
-//     prerelease, and wasm-client-version.yml fails it unless it carries the
-//     allow-wasm-downgrade label.
+//     prerelease, and wasm-client-version.yml (now disabled) fails it unless it
+//     carries the allow-wasm-downgrade label.
 //
 // Usage:
 //   git ls-remote --tags --refs <netbird> 'v*' | sed 's#.*refs/tags/##' \

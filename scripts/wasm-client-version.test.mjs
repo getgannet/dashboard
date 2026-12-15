@@ -108,11 +108,11 @@ describe("change", () => {
   });
 });
 
-// bumpRewrite runs the sed expression bump-netbird.yml uses on a config whose
-// default names baseVersion, and returns the version the result names.
+// bumpRewrite runs the sed expression from the disabled bump-netbird.yml on a
+// config whose default names baseVersion, and returns the version the result names.
 const bumpRewrite = (baseVersion, tag) => {
   const workflow = readFileSync(
-    join(process.cwd(), ".github/workflows/bump-netbird.yml"),
+    join(process.cwd(), ".github/workflows-disabled/bump-netbird.yml"),
     "utf8",
   );
   const found = workflow.match(/sed -i "(s\|[^"]+)" src\/utils\/config\.ts/);
