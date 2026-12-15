@@ -19,9 +19,10 @@ upstream process and deployment instructions later in this file.
   upstream code so that upstream merges stay clean.
 - Update the `netbird` branch and `NOTICE.md` when syncing from upstream. Sync
   to `main` through a pull request.
-- GitHub Actions is disabled. The inherited NetBird workflows include image
-  build and push, deploy, sync, test, and certification jobs. Do not enable
-  them as-is or add dependency automation without a Gannet-specific review.
+- PR checks live in `.github/workflows`. Inherited NetBird workflows are
+  disabled under `.github/workflows-disabled/`; do not restore image build,
+  deploy, sync, test, or certification jobs without a Gannet-specific review,
+  and do not add dependency automation without review.
 
 ### Licensing and provenance
 
