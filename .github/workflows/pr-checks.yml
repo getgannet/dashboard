@@ -37,8 +37,9 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
-      - name: Typecheck
-        run: npx tsc --noEmit
-
       - name: Build
         run: npm run build
+
+      - name: Typecheck
+        # Build generates next-env.d.ts, which tsc needs for asset imports.
+        run: npx tsc --noEmit
