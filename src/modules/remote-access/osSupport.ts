@@ -19,12 +19,12 @@ const VNC_SUPPORTED_OS = new Set([
 ]);
 
 /**
- * Check if NetBird's own VNC server can run on the peer's operating system.
+ * Check if Gannet's own VNC server can run on the peer's operating system.
  * Listed rather than excluded, unlike SSH: the server needs a way to capture
  * the screen, which is a per-system piece of work rather than something the
  * client has everywhere.
  *
- * This gates the NetBird server specifically, not VNC access as such. A peer
+ * This gates the Gannet server specifically, not VNC access as such. A peer
  * on any system may be running a third-party VNC server the viewer can reach,
  * so it must not be used to decide whether to offer VNC at all.
  */

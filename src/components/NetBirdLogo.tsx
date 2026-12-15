@@ -1,9 +1,10 @@
 import { cn } from "@utils/helpers";
 import Image from "next/image";
 import * as React from "react";
-import NetBirdLogoMark from "@/assets/netbird.svg";
-import NetBirdLogoFull from "@/assets/netbird-full.svg";
-import NetBirdLogoFullLight from "@/assets/netbird-full-light.svg";
+import GannetLogoMark from "@/assets/gannet-mark.svg";
+import GannetLogoMarkWhite from "@/assets/gannet-mark-white.svg";
+import GannetLogoFull from "@/assets/gannet-full.svg";
+import GannetLogoFullLight from "@/assets/gannet-full-light.svg";
 
 type Props = {
   size?: "default" | "large";
@@ -29,25 +30,35 @@ export const NetBirdLogo = ({ size = "default", mobile = true }: Props) => {
           light-text variant in dark mode. */}
       <span className={cn("relative", mobile && "hidden md:block")}>
         <Image
-          src={NetBirdLogoFullLight}
+          src={GannetLogoFullLight}
           height={sizes[size].desktop}
-          alt={"NetBird Logo"}
+          alt={"Gannet"}
           className={"block dark:hidden"}
         />
         <Image
-          src={NetBirdLogoFull}
+          src={GannetLogoFull}
           height={sizes[size].desktop}
-          alt={"NetBird Logo"}
+          alt={"Gannet"}
           className={"hidden dark:block"}
         />
       </span>
       {mobile && (
-        <Image
-          src={NetBirdLogoMark}
-          width={sizes[size].mobile}
-          alt={"NetBird Logo"}
-          className={cn("md:hidden ml-4")}
-        />
+        <span className={cn("md:hidden ml-4")}>
+          <Image
+            src={GannetLogoMark}
+            width={sizes[size].mobile}
+            height={sizes[size].mobile}
+            alt={"Gannet"}
+            className={"block dark:hidden"}
+          />
+          <Image
+            src={GannetLogoMarkWhite}
+            width={sizes[size].mobile}
+            height={sizes[size].mobile}
+            alt={"Gannet"}
+            className={"hidden dark:block"}
+          />
+        </span>
       )}
     </>
   );

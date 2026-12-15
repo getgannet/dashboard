@@ -222,7 +222,7 @@ function InviteAcceptContent() {
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-neutral-900 mb-2">
-            Welcome to NetBird
+            Welcome to Gannet
           </h1>
           <p className="text-neutral-600 dark:text-nb-gray-400 text-base">
             You&apos;ve been invited by <span className="text-neutral-900 dark:text-white font-medium">{inviteInfo.invited_by}</span> to join the network. Set your password to complete your account setup.

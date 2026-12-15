@@ -481,7 +481,7 @@ export function useAssistant(): UseAssistantResult {
   const engine = useContext(EngineContext);
   if (!engine) {
     throw new Error(
-      "NetBird assistant hooks must be used inside <AssistantProvider>",
+      "Gannet assistant hooks must be used inside <AssistantProvider>",
     );
   }
   return engine;

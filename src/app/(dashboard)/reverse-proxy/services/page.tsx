@@ -29,7 +29,7 @@ export default function ReverseProxyServicesPage() {
       <div className={"p-default py-6"}>
         <h1 ref={headingRef}>Services</h1>
         <Paragraph>
-          Expose services securely through NetBird&apos;s reverse proxy.{" "}
+          Expose services securely through Gannet&apos;s reverse proxy.{" "}
           <InlineLink href={REVERSE_PROXY_DOCS_LINK} target={"_blank"}>
             Learn more
             <ExternalLinkIcon size={12} />
@@ -38,13 +38,13 @@ export default function ReverseProxyServicesPage() {
 
         {isNetBirdCloud() ? (
           <Callout className={"max-w-xl mt-5"} variant={"info"}>
-            NetBird&apos;s Reverse Proxy is currently in beta and available at
+            Gannet&apos;s Reverse Proxy is currently in beta and available at
             no cost during this period. Features, functionality, and pricing are
             subject to change upon release.
           </Callout>
         ) : (
           <Callout className={"max-w-xl mt-5"} variant={"info"}>
-            NetBird&apos;s Reverse Proxy is currently in beta. <br /> Features
+            Gannet&apos;s Reverse Proxy is currently in beta. <br /> Features
             and functionality are subject to change upon release.
           </Callout>
         )}

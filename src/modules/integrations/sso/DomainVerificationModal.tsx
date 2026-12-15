@@ -93,7 +93,7 @@ export const DomainVerificationModal = ({
 
           <Paragraph className={"text-sm mt-4"}>
             {
-              "Note: DNS changes may take some time to apply. If NetBird doesn't find the record immediately, please wait a day and try again."
+              "Note: DNS changes may take some time to apply. If Gannet doesn't find the record immediately, please wait a day and try again."
             }
           </Paragraph>
 
@@ -102,16 +102,17 @@ export const DomainVerificationModal = ({
               "bg-nb-gray-900/70 px-4 py-3 rounded-md border border-nb-gray-800/70 my-6 !text-nb-gray-300 text-sm"
             }
           >
-            If you do not have access to your DNS configuration, you can also
-            verify your domain by sending us an email to{" "}
+            If you do not have access to your DNS configuration, open an issue
+            at{" "}
             <InlineLink
-              href={"mailto:support@netbird.io"}
+              href={"https://github.com/getgannet/dashboard/issues"}
+              target={"_blank"}
               className={"inline font-medium"}
             >
               {" "}
-              support@netbird.io
+              github.com/getgannet/dashboard/issues
             </InlineLink>
-            . The email should be sent from the domain you are trying to verify.
+            .
           </div>
         </div>
         <ModalFooter className={"items-center"}>

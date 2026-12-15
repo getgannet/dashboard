@@ -167,7 +167,7 @@ export function AssistantChatPanel() {
       ref={panelRef}
       // Read by the dashboard's modals.
       data-assistant-panel={open ? "open" : "closed"}
-      aria-label="NetBird Assistant"
+      aria-label="Gannet Assistant"
       aria-hidden={!open}
       // The panel stays mounted, so without inert it stays in the tab order while hidden.
       inert={open ? undefined : true}

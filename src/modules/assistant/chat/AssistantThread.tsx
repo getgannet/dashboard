@@ -21,7 +21,8 @@ import {
   useRef,
   useState,
 } from "react";
-import NetBirdLogoMark from "@/assets/netbird.svg";
+import GannetMark from "@/assets/gannet-mark.svg";
+import GannetMarkWhite from "@/assets/gannet-mark-white.svg";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
 import useCopyToClipboard from "@/hooks/useCopyToClipboard";
 import type { PageContextEntry } from "@/interfaces/Assistant";
@@ -267,11 +268,18 @@ function WorkingIndicator({ status }: Readonly<{ status: string | null }>) {
     <div className={cn("flex items-center gap-2 py-1", followsText && "mt-3")}>
       <span className="flex h-4 w-4 shrink-0 items-center justify-center">
         <Image
-          src={NetBirdLogoMark}
+          src={GannetMark}
           alt=""
           width={14}
           height={14}
-          className="animate-pulse"
+          className="block animate-pulse dark:hidden"
+        />
+        <Image
+          src={GannetMarkWhite}
+          alt=""
+          width={14}
+          height={14}
+          className="hidden animate-pulse dark:block"
         />
       </span>
       <span
@@ -343,7 +351,20 @@ function EmptyState({ bottomOffset }: Readonly<{ bottomOffset: number }>) {
       >
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2.5">
-            <Image src={NetBirdLogoMark} alt="" width={22} height={22} />
+            <Image
+              src={GannetMark}
+              alt=""
+              width={22}
+              height={22}
+              className="block dark:hidden"
+            />
+            <Image
+              src={GannetMarkWhite}
+              alt=""
+              width={22}
+              height={22}
+              className="hidden dark:block"
+            />
             {/* Hidden from the outline: the page beside the panel has its own heading. */}
             <h1 aria-hidden="true" className="text-xl">
               {firstName

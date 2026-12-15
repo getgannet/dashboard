@@ -15,7 +15,7 @@ import { usePermissions } from "@/contexts/PermissionsProvider";
 
 const config = loadConfig();
 
-const ANNOUNCEMENTS_URL = "https://pkgs.netbird.io/announcements.json";
+const ANNOUNCEMENTS_URL = "https://getgannet.org/announcements.json";
 const STORAGE_KEY = "netbird-announcements";
 const CACHE_DURATION_MS = 30 * 60 * 1000;
 
@@ -39,6 +39,23 @@ interface AnnouncementInfo extends Announcement {
   isOpen: boolean;
   hash: string;
 }
+
+// Remote announcements come from the upstream feed's schema, but Gannet users
+// should never be pointed at NetBird product or support channels.
+const isGannetAnnouncement = (announcement: Announcement) => {
+  if (/netbird/i.test(`${announcement.text} ${announcement.linkText ?? ""}`)) {
+    return false;
+  }
+  if (
+    announcement.link &&
+    /(^https?:\/\/)?([a-z0-9-]+\.)*netbird\.(io|ai|cloud)(\/|$)/i.test(
+      announcement.link,
+    )
+  ) {
+    return false;
+  }
+  return !announcement.link?.toLowerCase().includes("@netbird.io");
+};
 
 type Props = {
   children: React.ReactNode;
@@ -85,7 +102,9 @@ const getRemoteAnnouncements = async (): Promise<{
     }
 
     const isCloud = isNetBirdCloud();
-    const filtered = raw.filter((a) => !a.isCloudOnly || isCloud);
+    const filtered = raw.filter(
+      (a) => (!a.isCloudOnly || isCloud) && isGannetAnnouncement(a),
+    );
     const hashes = new Set(filtered.map((a) => md5(a.text).toString()));
     const closed = (stored?.closedAnnouncements ?? []).filter((h) =>
       hashes.has(h),

@@ -64,7 +64,11 @@ export const SelectUserNode = ({ data, id }: UserNodeProps) => {
                       }
                     >
                       <TextWithTooltip
-                        text={user?.email || "NetBird"}
+                        text={
+                          user?.email === "NetBird"
+                            ? "Gannet"
+                            : user?.email || "Gannet"
+                        }
                         maxChars={20}
                       />
                     </span>

@@ -141,7 +141,11 @@ export function UsersPicker({ value, onChange, close, options }: Props) {
                     }
                   >
                     <TextWithTooltip
-                      text={user?.email || "NetBird"}
+                      text={
+                        user?.email === "NetBird"
+                          ? "Gannet"
+                          : user?.email || "Gannet"
+                      }
                       maxChars={22}
                     />
                   </span>

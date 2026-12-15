@@ -372,7 +372,7 @@ export function ConfigurationContent({
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
               Deleting this integration will remove the ability to sync users
-              and groups from your IdP to NetBird. If you delete the integration
+              and groups from your IdP to Gannet. If you delete the integration
               you will need to reconfigure it again to enable the
               synchronization.
             </HelpText>

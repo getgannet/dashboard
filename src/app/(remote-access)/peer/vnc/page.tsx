@@ -38,11 +38,11 @@ import {
 import { VNCPasswordModal } from "@/modules/remote-access/vnc/VNCPasswordModal";
 import VNCToolbar from "@/modules/remote-access/vnc/VNCToolbar";
 
-// Network range exposed by the NetBird agent for the embedded VNC server.
+// Network range exposed by the Gannet agent for the embedded VNC server.
 // Must match the listener registered in client/vnc/server on the peer side.
 const VNC_NETWORK_RANGE = "netbird-vnc/25900";
 
-// temporaryAccessRules names the port the grant has to open. NetBird's server
+// temporaryAccessRules names the port the grant has to open. Gannet's server
 // is behind its own named range; a third-party one is an ordinary TCP port on
 // the peer, so the grant is scoped to exactly that port and nothing else.
 const temporaryAccessRules = (target: VNCTarget, port: number) =>
@@ -165,7 +165,7 @@ function VNCSession({
   const grantedScope = useRef<string | null>(null);
 
   const peerOSType = getOperatingSystem(peer?.os);
-  // The NetBird path needs both halves: a capturer shipped for this system,
+  // The Gannet path needs both halves: a capturer shipped for this system,
   // and the server switched on. They are kept apart because the advice
   // differs, "enable it" being useless where there is nothing to enable.
   const netbirdSupported = isNetBirdVNCSupportedOnOS(peer?.os);
@@ -190,7 +190,7 @@ function VNCSession({
 
   // The setup screen is always shown first and after a failed attempt: any
   // peer may be running a third-party VNC server, so the choice between it and
-  // NetBird's own exists on every operating system.
+  // Gannet's own exists on every operating system.
   const [showSetup, setShowSetup] = useState(true);
 
   useEffect(() => {
@@ -223,7 +223,7 @@ function VNCSession({
         } catch (error) {
           setConnectFailed(true);
           sendErrorNotification(
-            "NetBird Connection Error",
+            "Gannet Connection Error",
             (error as Error).message,
           );
           return;
@@ -238,12 +238,12 @@ function VNCSession({
       if (!result.connected) {
         setConnectFailed(true);
         sendErrorNotification(
-          "NetBird Connection Error",
-          "Could not connect to NetBird.",
+          "Gannet Connection Error",
+          "Could not connect to Gannet.",
         );
         return;
       }
-      // NetBird's own server is authenticated by the session key pair, which
+      // Gannet's own server is authenticated by the session key pair, which
       // is only ever valid as a pair: one half from this grant combined with
       // the other from an earlier one would fail the identity check. A client
       // that cannot mint it (an older build without VNC support) lands here.
@@ -251,7 +251,7 @@ function VNCSession({
         if (!result.targetPubKey || !result.keySessionId) {
           setConnectFailed(true);
           sendErrorNotification(
-            "NetBird Connection Error",
+            "Gannet Connection Error",
             "The VNC session keys could not be obtained. The NetBird client may not support VNC.",
           );
           return;
@@ -266,7 +266,7 @@ function VNCSession({
       // would spam the toast in a tight loop. User clears it via Reconnect.
       setConnectFailed(true);
       sendErrorNotification(
-        "NetBird Connection Error",
+        "Gannet Connection Error",
         (error as Error).message,
       );
     } finally {
@@ -312,7 +312,7 @@ function VNCSession({
     scope,
   ]);
 
-  // Start VNC session when NetBird is connected (auto-connect unless setup is shown).
+  // Start VNC session when Gannet is connected (auto-connect unless setup is shown).
   useEffect(() => {
     if (
       client.status === NetBirdStatus.CONNECTED &&
@@ -323,7 +323,7 @@ function VNCSession({
       !connectFailed &&
       // Never dial on a grant opened for a different server or port.
       grantedScope.current === scope &&
-      // Only the NetBird path is authenticated by a session key, so only it
+      // Only the Gannet path is authenticated by a session key, so only it
       // waits for one. Requiring it for an external connection would hang
       // forever on a grant that never carries one.
       (isExternal || (targetPubKey && keySessionId))
@@ -492,7 +492,7 @@ function VNCSession({
   const loadingLabel = (() => {
     if (isNetBirdConnecting) return "Requesting temporary peer access…";
     if (client.status === NetBirdStatus.CONNECTING)
-      return "Bringing up NetBird overlay…";
+      return "Bringing up Gannet overlay…";
     if (vnc.status === VNCStatus.CONNECTING) {
       return vncWaitElapsed
         ? "Connecting to VNC server… the peer may be prompting its user for approval."
@@ -574,7 +574,7 @@ function VNCSession({
               ? vnc.sendCtrlAltDel
               : undefined
           }
-          // Paste types the text with a NetBird-specific message so it lands
+          // Paste types the text with a Gannet-specific message so it lands
           // on login screens too. An external server can only be handed the
           // clipboard, which the focus handler already does on its own, so the
           // button would promise something it cannot do and repeat something
@@ -586,7 +586,7 @@ function VNCSession({
           }
           showRemoteCursor={vnc.showRemoteCursor}
           onToggleRemoteCursor={
-            // The remote cursor is requested with a NetBird-specific RFB
+            // The remote cursor is requested with a Gannet-specific RFB
             // message, so the control has nothing to switch on an external
             // server and is left out rather than shown doing nothing.
             isExternal || vnc.viewOnly || !hasReportedCursor(peer?.os)

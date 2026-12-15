@@ -162,7 +162,7 @@ export const MODEL_REFUSALS = {
   turnTooLong: "That took more steps than one answer may. Ask again, or split the question up.",
   accountMismatch: "This chat belongs to another account. Start a new chat.",
   accountQuotaSpent:
-    "This account has reached its assistant spending limit for this period. Contact support@netbird.io to raise it.",
+    "This account has reached its assistant spending limit for this period. Contact your administrator to raise it.",
 } as const;
 
 // One code for someone else's, expired and unknown sessions, so it says nothing about which.
@@ -184,7 +184,7 @@ export interface ToolManifestEntry {
 export const TOOL_MANIFEST: Record<string, ToolManifestEntry> = {
   netbird_api: {
     kind: "browser",
-    label: "Read the NetBird API",
+    label: "Read the Gannet API",
   },
   audit_events: {
     kind: "browser",
@@ -333,7 +333,7 @@ export const OPERATION_LABELS: Record<string, Omit<ToolManifestEntry, "kind">> =
   get_api_integrations_billing_usage: { label: "Read billing usage" },
   get_api_integrations_billing_invoices: { label: "Read invoices" },
   get_api_integrations_msp_tenants: { label: "Read tenants" },
-  get_api_instance_version: { label: "Read the NetBird version" },
+  get_api_instance_version: { label: "Read the Gannet version" },
 };
 
 export const rendersTrailRow = (name: string): boolean =>
@@ -356,7 +356,7 @@ export const SECRET_PATTERNS: readonly RegExp[] = [
   /\b(?:ssh-(?:rsa|ed25519|dss)|ecdsa-sha2-nistp\d{3})\s+[A-Za-z0-9+/]{40,}={0,3}/g,
   // JWTs.
   /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{6,}(?![A-Za-z0-9_-])/g,
-  // NetBird personal access tokens.
+  // Gannet personal access tokens.
   /\bnbp_[A-Za-z0-9]{8,}\b/g,
   // AWS, GitHub, GitLab, Slack, OpenAI, Google, Stripe, npm, PyPI, SendGrid, Twilio, Mailgun.
   /\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|(?:sk|pk|rk)_(?:live|test)_[0-9a-zA-Z]{24,}|npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{50,}|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|SK[a-f0-9]{32}|key-[a-f0-9]{32})\b/g,

@@ -22,7 +22,6 @@ import {
 } from "@/interfaces/ReverseProxy";
 import Paragraph from "@components/Paragraph";
 import InlineLink from "@components/InlineLink";
-import { isNetBirdCloud } from "@/utils/netbird";
 
 type Props = {
   open: boolean;
@@ -80,36 +79,19 @@ export const CustomDomainVerificationModal = ({
           </Steps>
           <div className={"flex flex-col gap-6"}>
             {!cnameTarget ? (
-              isNetBirdCloud() ? (
-                <Callout variant={"warning"}>
-                  No proxy clusters are currently connected. Please try again in
-                  a few minutes. If the issue persists, check{" "}
-                  <InlineLink
-                    href={"https://status.netbird.io/"}
-                    target={"_blank"}
-                  >
-                    NetBird Status
-                  </InlineLink>{" "}
-                  or reach out to{"  "}
-                  <InlineLink href={"mailto:support@netbird.io"}>
-                    support@netbird.io
-                  </InlineLink>
-                </Callout>
-              ) : (
-                <Callout variant={"warning"}>
-                  No proxy clusters are currently connected. Please ensure at
-                  least one proxy is running to configure DNS verification.{" "}
-                  <br />
-                  Learn more about{" "}
-                  <InlineLink
-                    href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
-                    target={"_blank"}
-                  >
-                    Proxy Clusters
-                    <ExternalLinkIcon size={12} />
-                  </InlineLink>
-                </Callout>
-              )
+              <Callout variant={"warning"}>
+                No proxy clusters are currently connected. Please ensure at
+                least one proxy is running to configure DNS verification.{" "}
+                <br />
+                Learn more about{" "}
+                <InlineLink
+                  href={REVERSE_PROXY_CLUSTERS_DOCS_LINK}
+                  target={"_blank"}
+                >
+                  Proxy Clusters
+                  <ExternalLinkIcon size={12} />
+                </InlineLink>
+              </Callout>
             ) : (
               <>
                 <Card className={"w-full"}>
@@ -140,7 +122,7 @@ export const CustomDomainVerificationModal = ({
                 )}
 
                 <Callout variant={"warning"}>
-                  DNS changes may take some time to propagate. If NetBird does
+                  DNS changes may take some time to propagate. If Gannet does
                   not find the record immediately, please wait up to 24 hours
                   and try again.
                 </Callout>

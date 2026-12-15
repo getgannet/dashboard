@@ -29,7 +29,7 @@ export default function McpClientModal({ client, onClose }: Readonly<Props>) {
           <GradientFadedBackground />
           <IntegrationModalHeader
             icon={<McpClientIcon client={client.id} size={24} colored={true} />}
-            title={`Connect NetBird with ${client.name}`}
+            title={`Connect Gannet with ${client.name}`}
             description={
               "The client signs in as you and can only do what your role allows. Follow the steps below to get started."
             }

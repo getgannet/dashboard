@@ -19,7 +19,7 @@ interface VNCQueryParams {
   username: string;
   ipVersion: string | null;
   target: VNCTarget;
-  // port is only meaningful for an external target; NetBird's own server has
+  // port is only meaningful for an external target; Gannet's own server has
   // a fixed port the viewer does not choose.
   port: number;
   settings: VNCSettings;
@@ -48,7 +48,7 @@ function parseMode(raw: string | null): Mode {
     : "attach";
 }
 
-// parseTarget defaults to NetBird's own server. Only an explicit "external"
+// parseTarget defaults to Gannet's own server. Only an explicit "external"
 // selects the unauthenticated path, so a mangled or truncated query string
 // cannot land the operator on it by accident.
 function parseTarget(raw: string | null): VNCTarget {

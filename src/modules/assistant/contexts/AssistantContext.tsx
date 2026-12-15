@@ -8,7 +8,7 @@ import type { BrowserToolExecutor } from "../lib/tools";
 
 export interface AssistantProviderProps {
   host: string;
-  /** Must include the NetBird OIDC bearer. */
+  /** Must include the Gannet OIDC bearer. */
   headers: () => Promise<Record<string, string>>;
   navigate: (href: string) => void;
   currentPath: () => string;
@@ -97,7 +97,7 @@ export function useAssistantContext(): AssistantContextValue {
   const ctx = useContext(AssistantContext);
   if (!ctx) {
     throw new Error(
-      "NetBird assistant hooks must be used inside <AssistantProvider>",
+      "Gannet assistant hooks must be used inside <AssistantProvider>",
     );
   }
   return ctx;
