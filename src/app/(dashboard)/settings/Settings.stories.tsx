@@ -203,10 +203,11 @@ export const DangerZoneConfirm: Story = {
   },
 };
 
-export const Notifications = shows("notifications", "Notifications");
 export const CloudAuthentication = shows("authentication", "Authentication", [
   "cloud",
 ]);
-export const CloudNotifications = shows("notifications", "Notifications", [
-  "cloud",
-]);
+export const CloudNotifications: Story = {
+  tags: ["cloud"],
+  parameters: tab("notifications"),
+  play: async () => void (await text("Notifications")),
+};

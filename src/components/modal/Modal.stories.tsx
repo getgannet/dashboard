@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useEffect } from "react";
+import { screen } from "storybook/test";
 import DialogProvider, { useDialog } from "@/contexts/DialogProvider";
 import { waitForOverlay } from "@/storybook/components";
 
@@ -124,6 +125,9 @@ export const Default: StoryObj = {
 
 export const BesideAssistantPanel: StoryObj = {
   render: () => <BesideAssistant />,
+  play: async () => {
+    await screen.findByRole("button", { name: "Open modal" });
+  },
 };
 
 function BesideAssistant() {
