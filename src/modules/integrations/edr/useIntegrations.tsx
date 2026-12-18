@@ -1,4 +1,4 @@
-import useFetchApi from "@utils/api";
+import useFetchApi, { ErrorResponse } from "@utils/api";
 import { useMemo } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import {
@@ -9,48 +9,85 @@ import {
   SentinelOneIntegration,
 } from "@/interfaces/EDR";
 
+const INTEGRATION_FETCH_OPTIONS = {
+  shouldRetryOnError: false,
+} as const;
+
+const clearOnNotFound = <T,>(data: T | undefined, error: unknown): T | undefined => {
+  if ((error as ErrorResponse | undefined)?.code === 404) {
+    return undefined;
+  }
+  return data;
+};
+
 export const useIntegrations = () => {
   const { permission } = usePermissions();
 
-  const { data: crowdstrike, isLoading: isCrowdstrikeLoading } =
-    useFetchApi<CrowdstrikeIntegration>(
-      "/integrations/edr/falcon",
-      false,
-      false,
-      permission?.edr?.read,
-    );
+  const {
+    data: rawCrowdstrike,
+    error: crowdstrikeError,
+    isLoading: isCrowdstrikeLoading,
+  } = useFetchApi<CrowdstrikeIntegration>(
+    "/integrations/edr/falcon",
+    true,
+    false,
+    permission?.edr?.read,
+    INTEGRATION_FETCH_OPTIONS,
+  );
 
-  const { data: intune, isLoading: isIntuneLoading } =
-    useFetchApi<IntuneIntegration>(
-      "/integrations/edr/intune",
-      false,
-      false,
-      permission?.edr?.read,
-    );
+  const {
+    data: rawIntune,
+    error: intuneError,
+    isLoading: isIntuneLoading,
+  } = useFetchApi<IntuneIntegration>(
+    "/integrations/edr/intune",
+    true,
+    false,
+    permission?.edr?.read,
+    INTEGRATION_FETCH_OPTIONS,
+  );
 
-  const { data: sentinelOne, isLoading: isSentinelOneLoading } =
-    useFetchApi<SentinelOneIntegration>(
-      "/integrations/edr/sentinelone",
-      false,
-      false,
-      permission?.edr?.read,
-    );
+  const {
+    data: rawSentinelOne,
+    error: sentinelOneError,
+    isLoading: isSentinelOneLoading,
+  } = useFetchApi<SentinelOneIntegration>(
+    "/integrations/edr/sentinelone",
+    true,
+    false,
+    permission?.edr?.read,
+    INTEGRATION_FETCH_OPTIONS,
+  );
 
-  const { data: huntress, isLoading: isHuntressLoading } =
-    useFetchApi<HuntressIntegration>(
-      "/integrations/edr/huntress",
-      false,
-      false,
-      permission?.edr?.read,
-    );
+  const {
+    data: rawHuntress,
+    error: huntressError,
+    isLoading: isHuntressLoading,
+  } = useFetchApi<HuntressIntegration>(
+    "/integrations/edr/huntress",
+    true,
+    false,
+    permission?.edr?.read,
+    INTEGRATION_FETCH_OPTIONS,
+  );
 
-  const { data: fleetdm, isLoading: isFleetDMLoading } =
-    useFetchApi<FleetDMIntegration>(
-      "/integrations/edr/fleetdm",
-      false,
-      false,
-      permission?.edr?.read,
-    );
+  const {
+    data: rawFleetDM,
+    error: fleetdmError,
+    isLoading: isFleetDMLoading,
+  } = useFetchApi<FleetDMIntegration>(
+    "/integrations/edr/fleetdm",
+    true,
+    false,
+    permission?.edr?.read,
+    INTEGRATION_FETCH_OPTIONS,
+  );
+
+  const crowdstrike = clearOnNotFound(rawCrowdstrike, crowdstrikeError);
+  const intune = clearOnNotFound(rawIntune, intuneError);
+  const sentinelOne = clearOnNotFound(rawSentinelOne, sentinelOneError);
+  const huntress = clearOnNotFound(rawHuntress, huntressError);
+  const fleetdm = clearOnNotFound(rawFleetDM, fleetdmError);
 
   const isCrowdstrikeEnabled = !!crowdstrike?.enabled;
   const isIntuneEnabled = !!intune?.enabled;
