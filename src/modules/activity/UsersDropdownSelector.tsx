@@ -34,7 +34,8 @@ const searchPredicate = (item: UserSelectOption, query: string) => {
   const lowerCaseQuery = query.toLowerCase();
   if (
     item.email === "NetBird" &&
-    "NetBird System".toLowerCase().includes(lowerCaseQuery)
+    ("Gannet System".toLowerCase().includes(lowerCaseQuery) ||
+      "NetBird System".toLowerCase().includes(lowerCaseQuery))
   )
     return true;
   if (item.name.toLowerCase().includes(lowerCaseQuery)) return true;

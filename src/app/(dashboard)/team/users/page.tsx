@@ -6,6 +6,7 @@ import SkeletonTable from "@components/skeletons/SkeletonTable";
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import useFetchApi from "@utils/api";
+import { isNetBirdCloud } from "@utils/netbird";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { lazy, Suspense } from "react";
 import { AccountMfaCard } from "@/cloud/mfa/AccountMFACard";
@@ -47,12 +48,13 @@ export default function TeamUsers() {
       <UsersTabs current={"users"} />
       <RestrictedAccess page={"Users"} hasAccess={permission.users.read}>
         <Suspense fallback={<SkeletonTable />}>
-          {permission.settings.read && (
-            <div className={"flex flex-wrap gap-4 p-default pb-6"}>
-              {permission?.idp?.read && <IdentityProviderCard />}
-              <AccountMfaCard />
-            </div>
-          )}
+          {permission.settings.read &&
+            (permission?.idp?.read || isNetBirdCloud()) && (
+              <div className={"flex flex-wrap gap-4 p-default pb-6"}>
+                {permission?.idp?.read && <IdentityProviderCard />}
+                <AccountMfaCard />
+              </div>
+            )}
           <UsersTable
             users={users}
             isLoading={isLoading || isGroupsLoading}

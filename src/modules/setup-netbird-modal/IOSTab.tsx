@@ -27,7 +27,7 @@ export default function IOSTab() {
               >
                 <Image
                   src={AppStoreButton}
-                alt={"Download Gannet on the App Store"}
+                  alt={"Download Gannet on the App Store"}
                   height={50}
                 />
               </Link>

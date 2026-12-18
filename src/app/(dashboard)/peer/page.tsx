@@ -184,7 +184,7 @@ const PEER_TAB_GATES = new Map<string, PeerTabGate>([
   ["accessible-peers", () => true],
   ["reverse-proxies", (permission) => !!permission.services?.read],
   ["peer-job", (permission) => !!permission.peers.delete],
-  ["traffic-events", (permission) => !!permission.events.read],
+  ["traffic-events", (permission) => !!permission.traffic_events.read],
 ]);
 
 const PeerSettingsProvider = ({ children }: { children: React.ReactNode }) => {
@@ -406,7 +406,7 @@ const PeerOverviewTabs = () => {
           </TabsTrigger>
         )}
 
-        {permission.events.read && <TrafficEventsPeerTabTrigger />}
+        {permission.traffic_events.read && <TrafficEventsPeerTabTrigger />}
 
         {permission.routes.read && (
           <TabsTrigger value={"network-routes"}>
@@ -452,7 +452,7 @@ const PeerOverviewTabs = () => {
         </TabsContent>
       )}
 
-      {permission.events.read && (
+      {permission.traffic_events.read && (
         <TabsContent value={"traffic-events"} className={"pb-8"}>
           <TrafficEventsPeerTabContent />
         </TabsContent>

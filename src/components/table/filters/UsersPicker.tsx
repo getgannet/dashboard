@@ -30,9 +30,13 @@ type Props = {
 
 const ALL_USERS_ID = "all-users";
 
-const searchPredicate = (item: UserOption, query: string) => {
+export const matchesUserSearch = (item: UserOption, query: string) => {
   const q = query.toLowerCase();
-  if (item.email === "NetBird" && "NetBird System".toLowerCase().includes(q))
+  if (
+    item.email === "NetBird" &&
+    ("Gannet System".toLowerCase().includes(q) ||
+      "NetBird System".toLowerCase().includes(q))
+  )
     return true;
   if (item.name?.toLowerCase().includes(q)) return true;
   if (item.email?.toLowerCase().includes(q)) return true;
@@ -46,7 +50,7 @@ export function UsersPicker({ value, onChange, close, options }: Props) {
       name: "All Users",
       email: "Include all users",
     }),
-    searchPredicate,
+    matchesUserSearch,
     { filter: true, debounce: 150 },
   );
 

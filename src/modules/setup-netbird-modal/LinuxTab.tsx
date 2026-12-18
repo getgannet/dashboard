@@ -29,7 +29,7 @@ type Props = {
 type Distro = {
   label: string;
   value: string;
-  /** Commands that register the Gannet package repository. */
+  /** Commands that register the NetBird package repository. */
   repository: string[];
   /** Commands that run before the install lines, after the repository is added. */
   beforeInstall?: string[];

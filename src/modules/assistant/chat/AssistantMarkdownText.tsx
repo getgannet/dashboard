@@ -144,7 +144,7 @@ function CodeHeader({ language, code }: Readonly<CodeHeaderProps>) {
 // A steered model can write a link or image whose URL carries chat content
 // to another site, so images never load and only these hosts and in-dashboard
 // paths become links. Exact hosts, not `*.netbird.io`: no open-redirect way out.
-const TRUSTED_HOSTS = new Set(["netbird.io", "docs.netbird.io"]);
+const TRUSTED_HOSTS = new Set(["getgannet.org", "netbird.io", "docs.netbird.io"]);
 
 const isTrustedHref = (href: unknown): href is string => {
   if (typeof href !== "string") return false;

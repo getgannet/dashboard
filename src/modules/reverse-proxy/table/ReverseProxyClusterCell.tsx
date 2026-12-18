@@ -10,7 +10,6 @@ import {
   ReverseProxyDomainType,
 } from "@/interfaces/ReverseProxy";
 import FullTooltip from "@components/FullTooltip";
-import InlineLink from "@components/InlineLink";
 
 type Props = {
   reverseProxy: ReverseProxy;

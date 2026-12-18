@@ -376,7 +376,7 @@ export function UserInviteModalContent({
                 <MailIcon size={16} className={"text-nb-gray-300"} />
               </div>
             }
-            placeholder={"hello@netbird.io"}
+            placeholder={"user@example.com"}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />

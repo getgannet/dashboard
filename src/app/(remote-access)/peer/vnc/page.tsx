@@ -252,7 +252,7 @@ function VNCSession({
           setConnectFailed(true);
           sendErrorNotification(
             "Gannet Connection Error",
-            "The VNC session keys could not be obtained. The NetBird client may not support VNC.",
+            "The VNC session keys could not be obtained. The client may not support VNC.",
           );
           return;
         }
@@ -429,7 +429,7 @@ function VNCSession({
   // error a second time.
   useEffect(() => {
     if (client.error) {
-      sendErrorNotification("NetBird Client Error", client.error);
+      sendErrorNotification("Gannet Client Error", client.error);
     }
   }, [client.error]);
 
