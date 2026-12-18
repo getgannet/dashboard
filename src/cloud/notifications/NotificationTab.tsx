@@ -5,7 +5,6 @@ import { SkeletonNotificationSettings } from "@components/skeletons/SkeletonNoti
 import { SmallBadge } from "@components/ui/SmallBadge";
 import { VerticalTabs } from "@components/VerticalTabs";
 import * as Tabs from "@radix-ui/react-tabs";
-import { isNetBirdCloud } from "@utils/netbird";
 import { ExternalLinkIcon, MessageSquareDot } from "lucide-react";
 import React from "react";
 import { NotificationEmailChannel } from "@/cloud/notifications/channels/NotificationEmailChannel";
@@ -92,9 +91,7 @@ export const NotificationTab = () => {
     "channel",
   );
 
-  // Notifications are served by the NetBird Cloud integration endpoints.
-  // Self-hosted deployments stay off until the management API serves them.
-  const canView = permission?.settings?.read && isNetBirdCloud();
+  const canView = !!permission?.settings?.read;
   if (!canView) return;
 
   return (
@@ -153,7 +150,7 @@ const NotificationSlackChannelPage = () => {
 export const NotificationsTabTrigger = () => {
   const { permission } = usePermissions();
 
-  const canView = permission?.settings?.read && isNetBirdCloud();
+  const canView = !!permission?.settings?.read;
   if (!canView) return;
 
   return (
