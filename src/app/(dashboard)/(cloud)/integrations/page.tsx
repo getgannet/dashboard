@@ -27,18 +27,21 @@ export default function Integrations() {
   const canIdpSync = !!permission?.idp?.read;
   const canEventStreaming = !!permission?.event_streaming?.read;
   const canEdr = !!permission?.edr?.read;
-  const defaultTab = canIdpSync
-    ? "identity-provider"
-    : canEventStreaming
-      ? "event-streaming"
-      : canEdr
-        ? "edr"
-        : "identity-provider";
-  const [tab, setTab] = useState(currentTab || defaultTab);
+  const allowedTabs = [
+    ...(canIdpSync ? ["identity-provider"] : []),
+    ...(isNetBirdCloud() && canIdpSync ? ["sso"] : []),
+    ...(canEventStreaming ? ["event-streaming"] : []),
+    ...(canEdr ? ["edr"] : []),
+  ];
+  const defaultTab = allowedTabs[0] ?? "identity-provider";
+  const initialTab =
+    currentTab && allowedTabs.includes(currentTab) ? currentTab : defaultTab;
+  const [tab, setTab] = useState(initialTab);
+  const activeTab = allowedTabs.includes(tab) ? tab : defaultTab;
 
   return (
     <PageContainer>
-      <VerticalTabs value={tab} onChange={setTab}>
+      <VerticalTabs value={activeTab} onChange={setTab}>
         <VerticalTabs.List>
           {canIdpSync && (
             <VerticalTabs.Trigger value="identity-provider">

@@ -147,7 +147,7 @@ export const PeerSSHInstructions = ({
             </Steps.Step>
             <Steps.Step step={3} line={false}>
               <p className={"font-normal"}>
-                Once the NetBird SSH server is enabled on the client, <br />
+                Once the SSH server is enabled on the client, <br />
                 click <Mark>Finish Setup</Mark> below to complete the setup.
               </p>
             </Steps.Step>

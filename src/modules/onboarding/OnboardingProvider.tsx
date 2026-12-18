@@ -329,7 +329,7 @@ export const OnboardingProvider = ({
       account?.id,
       loggedInUser?.id,
     );
-    if (isLocalDev()) return;
+    if (isLocalDev() || !isNetBirdCloud()) return;
     try {
       await submitHubspotForm({
         // Dedicated HubSpot form for the self-hosted Agent Network signup, and

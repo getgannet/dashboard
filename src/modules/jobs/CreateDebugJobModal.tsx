@@ -239,7 +239,7 @@ export function CreateDebugJobModalContent({ peerID, onSuccess }: Props) {
 
           <Input
             type="text"
-            placeholder={"https://upload.debug.netbird.io"}
+            placeholder={"https://upload.example.com"}
             value={uploadUrl}
             onChange={(e) => setUploadUrl(e.target.value)}
             maxWidthClass="w-[220px]"

@@ -42,7 +42,7 @@ interface AnnouncementInfo extends Announcement {
 
 // Remote announcements come from the upstream feed's schema, but Gannet users
 // should never be pointed at NetBird product or support channels.
-const isGannetAnnouncement = (announcement: Announcement) => {
+export const isGannetAnnouncement = (announcement: Announcement) => {
   if (/netbird/i.test(`${announcement.text} ${announcement.linkText ?? ""}`)) {
     return false;
   }

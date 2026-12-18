@@ -4,7 +4,6 @@ import { Label } from "@components/Label";
 import { Callout } from "@components/Callout";
 import React from "react";
 import { CustomDomainSelector } from "./CustomDomainSelector";
-import InlineLink from "@components/InlineLink";
 
 type Props = {
   subdomain: string;
