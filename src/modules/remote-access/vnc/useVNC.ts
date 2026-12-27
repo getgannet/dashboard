@@ -320,7 +320,7 @@ export const useVNC = (client: VNCClient) => {
 
         if (!client?.client?.createVNCProxy) {
           throw new Error(
-            "NetBird client is not ready yet, please reload the page",
+            "Gannet browser client is not ready yet, please reload the page",
           );
         }
 

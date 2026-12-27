@@ -123,9 +123,12 @@ export const ClustersModal = ({ open, onOpenChange, onFinish }: Props) => {
   }, [domain]);
 
   // Same convention as the add-peer modals: prefer the configured gRPC
-  // endpoint so self-hosted and stage deployments point at their own
-  // management service; fall back to the cloud default.
-  const managementUrl = GRPC_API_ORIGIN || "https://api.netbird.io:443";
+  // endpoint so deployments point at their own management service; fall back
+  // to the current dashboard origin.
+  const managementUrl =
+    GRPC_API_ORIGIN ||
+    (typeof window !== "undefined" ? window.location.origin : "") ||
+    "https://gannet.example.com:443";
 
   const tokenValue = token || "<TOKEN>";
 

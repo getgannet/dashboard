@@ -308,7 +308,7 @@ export default function AccessControlTable({
       { value: "tcp", label: "TCP" },
       { value: "udp", label: "UDP" },
       { value: "icmp", label: "ICMP" },
-      { value: "netbird-ssh", label: "NetBird SSH" },
+      { value: "netbird-ssh", label: "Gannet SSH" },
     ],
     [],
   );

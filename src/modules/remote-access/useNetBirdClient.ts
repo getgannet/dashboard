@@ -115,7 +115,7 @@ export const useNetBirdClient = () => {
         setTimeout(resolve, WASM_CONFIG.RETRY_DELAY),
       );
     }
-    throw new Error("NetBird WASM failed to initialize in time");
+    throw new Error("Gannet browser client failed to initialize in time");
   }, []);
 
   const initIronRDP = useCallback(() => {
