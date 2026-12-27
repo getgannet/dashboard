@@ -114,6 +114,7 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
       loadingMessage: "Syncing integration...",
       promise: syncRequest.post({}).then(() => {
         mutate(`/integrations/azure-idp/${config.id}/logs`);
+        mutate("/integrations/azure-idp");
       }),
     });
   };

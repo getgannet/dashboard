@@ -8,6 +8,7 @@ import { PeerGroupSelector } from "@components/PeerGroupSelector";
 import { useHasChanges } from "@hooks/useHasChanges";
 import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
+import { isNetBirdCloud } from "@utils/netbird";
 import {
   ArrowLeftRightIcon,
   ExternalLinkIcon,
@@ -127,9 +128,10 @@ export const TrafficEventSetting = ({ account }: Props) => {
         </h2>
         <div className={"text-sm text-gray-400"}>
           Traffic events is an experimental feature. Functionality and behavior
-          may evolve, including changes to how data is collected or reported.
-          Traffic events data retention is limited to 48 hours and capped at a
-          maximum of 50,000 events.{" "}
+          may evolve, including changes to how data is collected or reported.{" "}
+          {isNetBirdCloud()
+            ? "Traffic events data retention is limited to 48 hours and capped at a maximum of 50,000 events."
+            : "Traffic events are retained according to your server's configured retention policy (30 days by default)."}{" "}
           <InlineLink href={TRAFFIC_EVENTS_DOC_LINK} target={"_blank"}>
             Learn more
             <ExternalLinkIcon size={12} />

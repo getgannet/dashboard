@@ -31,6 +31,8 @@ export type TableFilterDef<V = unknown> = {
   }) => React.ReactNode;
   // Returns the chip body. Null means no chip (filter inactive).
   formatChip: (value: V | undefined) => string | null;
+  // Optional side-effect when the filter chip is cleared (e.g. clearing server-side query params).
+  onClear?: () => void;
 };
 
 type ButtonProps<TData> = {
@@ -237,6 +239,7 @@ function FilterChip<TData>({ def, text, table }: FilterChipProps<TData>) {
             e.stopPropagation();
             table.setPageIndex(0);
             table.getColumn(def.id)?.setFilterValue(undefined);
+            def.onClear?.();
           }}
         >
           <XIcon size={14} />

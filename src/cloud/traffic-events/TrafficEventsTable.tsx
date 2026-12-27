@@ -359,6 +359,10 @@ export default function TrafficEventsTable({
         ),
         formatChip: (v) =>
           formatPeerResourceChip(v as string | undefined, sourceChipOptions),
+        onClear: () => {
+          setFilter("source_id", undefined);
+          setFilter("user_id", undefined);
+        },
       },
       {
         id: "destination_id",
@@ -380,6 +384,9 @@ export default function TrafficEventsTable({
             v as string | undefined,
             destinationChipOptions,
           ),
+        onClear: () => {
+          setFilter("destination_id", undefined);
+        },
       },
     ],
     [
@@ -493,7 +500,10 @@ export default function TrafficEventsTable({
   return (
     <DataTable
       {...paginationProps}
-      serverSidePagination={false}
+      // /events/network-traffic has no server-side sort_by headers, so keep
+      // client-side page sorting enabled while preserving serverSidePagination
+      // for the refetch loading overlay.
+      manualSorting={false}
       headingTarget={headingTarget}
       text={"Traffic Events"}
       isLoading={isLoading}

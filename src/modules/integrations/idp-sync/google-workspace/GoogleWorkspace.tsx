@@ -111,6 +111,7 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
       loadingMessage: "Syncing integration...",
       promise: syncRequest.post({}).then(() => {
         mutate(`/integrations/google-idp/${config.id}/logs`);
+        mutate("/integrations/google-idp");
       }),
     });
   };
