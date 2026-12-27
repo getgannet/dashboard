@@ -2,6 +2,7 @@
 
 import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { VerticalTabs } from "@components/VerticalTabs";
+import { isNetBirdCloud } from "@utils/netbird";
 import {
   FileText,
   FingerprintIcon,
@@ -17,11 +18,13 @@ import EDRTab from "@/modules/integrations/edr/EDRTab";
 import EventStreamingTab from "@/modules/integrations/event-streaming/EventStreamingTab";
 import IdentityProviderTab from "@/modules/integrations/idp-sync/IdentityProviderTab";
 import SSOTab from "@/modules/integrations/sso/SSOTab";
-import { isNetBirdCloud } from "@utils/netbird";
 
 export default function Integrations() {
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab");
+  // Bumped on every click of the Event Streaming tab, so a click while a
+  // provider is open goes back to the provider list.
+  const [streamingKey, setStreamingKey] = useState(0);
   const account = useAccount();
   const { permission } = usePermissions();
   const canIdpSync = !!permission?.idp?.read;
@@ -58,7 +61,10 @@ export default function Integrations() {
           )}
 
           {canEventStreaming && (
-            <VerticalTabs.Trigger value="event-streaming">
+            <VerticalTabs.Trigger
+              value="event-streaming"
+              onClick={() => setStreamingKey((k) => k + 1)}
+            >
               <FileText size={14} />
               Event Streaming
             </VerticalTabs.Trigger>
@@ -77,7 +83,7 @@ export default function Integrations() {
           <div className={"w-full"}>
             {canIdpSync && <IdentityProviderTab />}
             {isNetBirdCloud() && canIdpSync && <SSOTab />}
-            {canEventStreaming && <EventStreamingTab />}
+            {canEventStreaming && <EventStreamingTab key={streamingKey} />}
             {account && canEdr && <EDRTab account={account} />}
           </div>
         </RestrictedAccess>
