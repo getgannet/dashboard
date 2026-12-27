@@ -1,12 +1,12 @@
 import Button from "@components/Button";
+import FullTooltip from "@components/FullTooltip";
 import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import useFetchApi, { useApiCall } from "@utils/api";
-import dayjs from "dayjs";
-import { isEmpty } from "lodash";
-import { RefreshCw, Repeat, Settings } from "lucide-react";
+import { cn } from "@utils/helpers";
+import { AlertCircle, RefreshCw, Repeat, Settings } from "lucide-react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/jumpcloud.png";
 import { usePermissions } from "@/contexts/PermissionsProvider";
@@ -18,6 +18,7 @@ import JumpcloudConfiguration from "@/modules/integrations/idp-sync/jumpcloud/Ju
 import JumpcloudSetup from "@/modules/integrations/idp-sync/jumpcloud/JumpcloudSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { getIdpSyncStatus } from "@/modules/integrations/syncStatus";
 
 export const Jumpcloud = () => {
   const { mutate } = useSWRConfig();
@@ -31,13 +32,7 @@ export const Jumpcloud = () => {
   } = useIntegrations();
   const scimRequest = useApiCall<ScimIntegration>("/integrations/scim-idp");
 
-  const [enabled, setEnabled] = useState(
-    integration ? integration.enabled : false,
-  );
-
-  useEffect(() => {
-    setEnabled(integration?.enabled ?? false);
-  }, [integration]);
+  const enabled = integration?.enabled ?? false;
 
   const toggleSwitch = async (state: boolean) => {
     if (!integration) return setSetupModal(true);
@@ -56,7 +51,6 @@ export const Jumpcloud = () => {
         )
         .then(() => {
           mutate("/integrations/scim-idp");
-          setEnabled(state);
         }),
       loadingMessage: "Updating integration...",
     });
@@ -102,7 +96,6 @@ export const Jumpcloud = () => {
         open={setupModal}
         onOpenChange={setSetupModal}
         onSuccess={() => {
-          setEnabled(true);
           mutate("/integrations/scim-idp");
         }}
       />
@@ -120,23 +113,39 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
 
   const [configModal, setConfigModal] = useState(false);
 
-  const lastSync = useMemo(() => {
-    if (isEmpty(logs)) return "Not synchronized";
-    return "Synced " + dayjs().to(logs?.[0]?.timestamp);
-  }, [logs]);
+  const syncStatus = useMemo(
+    () => getIdpSyncStatus(logs, config.last_synced_at),
+    [logs, config.last_synced_at],
+  );
 
   return (
     <>
       <div className={"flex gap-2"}>
-        <Button
-          variant={"default-outline"}
-          size={"xs"}
-          className={"w-full items-center pointer-events-none"}
-          disabled={!config.enabled}
+        <FullTooltip
+          content={<div className={"text-xs max-w-xs"}>{syncStatus.errorMessage}</div>}
+          disabled={!syncStatus.isError || !syncStatus.errorMessage}
+          className={"w-full"}
+          interactive={false}
         >
-          <RefreshCw size={14} />
-          {lastSync}
-        </Button>
+          <Button
+            variant={"default-outline"}
+            size={"xs"}
+            className={cn(
+              "w-full items-center",
+              syncStatus.isError
+                ? "text-red-400 border-red-500/40 cursor-default"
+                : "pointer-events-none",
+            )}
+            disabled={!config.enabled}
+          >
+            {syncStatus.isError ? (
+              <AlertCircle size={14} className={"text-red-400 shrink-0"} />
+            ) : (
+              <RefreshCw size={14} />
+            )}
+            {syncStatus.text}
+          </Button>
+        </FullTooltip>
 
         <Button
           variant={"secondary"}

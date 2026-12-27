@@ -17,6 +17,10 @@ export interface EventStream {
     body_template?: string;
     api_key: string;
     api_url: string;
+    bucket_name?: string;
+    region?: string;
+    endpoint?: string;
+    prefix?: string;
   };
 }
 

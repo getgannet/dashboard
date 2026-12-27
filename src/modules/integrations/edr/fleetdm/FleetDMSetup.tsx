@@ -47,6 +47,7 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
 import { matchAttributesReducer } from "@/modules/integrations/edr/fleetdm/FleetDM";
@@ -88,9 +89,10 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
   const { mutate } = useSWRConfig();
   const fleetDMRequest = useApiCall<FleetDMIntegration>(
     "/integrations/edr/fleetdm",
+    true,
   );
 
-  const settingsRequest = useApiCall<Account>("/accounts/" + account.id);
+  const settingsRequest = useApiCall<Account>("/accounts/" + account.id, true);
 
   const [step, setStep] = useState(0);
   const maxSteps = 5;
@@ -131,31 +133,34 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
     (step == 2 && !allEntered) ||
     (step == 3 && groups.length == 0) ||
     (step == 5 &&
-      (!isValidSyncInterval(syncInterval) ||
+      (!isValidLastSyncedInterval(lastSyncedInterval) ||
+        !isValidSyncInterval(syncInterval) ||
         !isValidStaleGrace(staleGraceEnabled, staleGrace)));
 
   const connect = async () => {
-    await settingsRequest.put({
-      id: account.id,
-      settings: {
-        ...account.settings,
-        peer_login_expiration_enabled:
-          account?.settings?.peer_login_expiration_enabled,
-        peer_login_expiration: account?.settings?.peer_login_expiration,
-        extra: {
-          ...account.settings?.extra,
-          peer_approval_enabled: false,
-        },
-      },
-    });
+    const shouldDisablePeerApproval =
+      account?.settings?.extra?.peer_approval_enabled === true;
 
-    const savedGroups = await saveGroups();
+    const setupPromise = (async () => {
+      let peerApprovalDisabled = false;
+      try {
+        if (shouldDisablePeerApproval) {
+          await settingsRequest.put({
+            id: account.id,
+            settings: {
+              ...account.settings,
+              extra: {
+                ...account.settings?.extra,
+                peer_approval_enabled: false,
+              },
+            },
+          });
+          peerApprovalDisabled = true;
+        }
 
-    notify({
-      title: "FleetDM Integration",
-      description: `FleetDM was successfully connected to Gannet.`,
-      promise: fleetDMRequest
-        .post({
+        const savedGroups = await saveGroups();
+
+        await fleetDMRequest.post({
           api_token: apiToken,
           api_url: apiUrl,
           groups: savedGroups.map((group) => group.id) || [],
@@ -164,12 +169,20 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
           stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
           stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
           match_attributes: matchAttributes,
-        })
-        .then(() => {
+        });
+        mutate("/integrations/edr/fleetdm");
+        onSuccess();
+      } finally {
+        if (peerApprovalDisabled) {
           mutate("/accounts");
-          mutate("/integrations/edr/fleetdm");
-          onSuccess();
-        }),
+        }
+      }
+    })();
+
+    notify({
+      title: "FleetDM Integration",
+      description: `FleetDM was successfully connected to Gannet.`,
+      promise: setupPromise,
       loadingMessage: "Setting up integration...",
     });
   };
@@ -441,6 +454,12 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
               className={"w-full min-w-[130px]"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />

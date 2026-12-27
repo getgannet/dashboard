@@ -122,7 +122,7 @@ export default function AuthenticationTab({ account }: Readonly<Props>) {
   /**
    * Save changes
    */
-  const saveRequest = useApiCall<Account>("/accounts/" + account.id);
+  const saveRequest = useApiCall<Account>("/accounts/" + account.id, true);
 
   const { hasChanges, updateRef } = useHasChanges([
     peerApproval,

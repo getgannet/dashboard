@@ -7,6 +7,7 @@ export interface GoogleWorkspaceIntegration {
   enabled: boolean;
   group_prefixes: string[];
   user_group_prefixes: string[];
+  last_synced_at?: string | Date;
   connector_id?: string;
 }
 
@@ -18,6 +19,7 @@ export interface AzureADIntegration {
   enabled: boolean;
   group_prefixes: string[];
   user_group_prefixes: string[];
+  last_synced_at?: string | Date;
   connector_id?: string;
 }
 
@@ -28,6 +30,7 @@ export interface OktaIntegration {
   user_group_prefixes: string[];
   auth_token: string;
   connection_name?: string;
+  last_synced_at?: string | Date;
   connector_id?: string;
 }
 
@@ -38,7 +41,7 @@ export interface ScimIntegration {
   group_prefixes: string[];
   user_group_prefixes: string[];
   auth_token: string;
-  last_synced_at?: Date;
+  last_synced_at?: string | Date;
   connector_id?: string;
 }
 
@@ -46,6 +49,7 @@ export interface IdentityProviderLog {
   id: number;
   level: string;
   timestamp: Date;
+  message?: string;
 }
 
 export interface EnterpriseConnection {

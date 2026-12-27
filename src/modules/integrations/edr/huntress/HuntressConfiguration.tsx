@@ -36,11 +36,6 @@ import { useGroups } from "@/contexts/GroupsProvider";
 import { HuntressIntegration } from "@/interfaces/EDR";
 import useGroupHelper from "@/modules/groups/useGroupHelper";
 import {
-  HUNTRESS_DOCUMENTATION_URL,
-  HUNTRESS_NETBIRD_DOCUMENTATION_URL,
-  matchAttributesReducer,
-} from "@/modules/integrations/edr/huntress/Huntress";
-import {
   DEFAULT_STALE_GRACE,
   EDRStaleGraceInput,
   isValidStaleGrace,
@@ -48,10 +43,16 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
-import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
+import {
+  HUNTRESS_DOCUMENTATION_URL,
+  HUNTRESS_NETBIRD_DOCUMENTATION_URL,
+  matchAttributesReducer,
+} from "@/modules/integrations/edr/huntress/Huntress";
 import { HuntressMatchSettings } from "@/modules/integrations/edr/huntress/HuntressMatchSettings";
+import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 
 type Props = {
   open: boolean;
@@ -99,6 +100,7 @@ export function ConfigurationContent({
 
   const integrationRequest = useApiCall<HuntressIntegration>(
     "/integrations/edr/huntress",
+    true,
   );
 
   const secretPlaceholder = "******************************";
@@ -193,7 +195,8 @@ export function ConfigurationContent({
   ]);
   const canSave =
     hasChanges &&
-    groups.length &&
+    groups.length > 0 &&
+    isValidLastSyncedInterval(lastSyncedInterval) &&
     isValidSyncInterval(syncInterval) &&
     isValidStaleGrace(staleGraceEnabled, staleGrace);
 
@@ -339,6 +342,12 @@ export function ConfigurationContent({
               className={"w-full min-w-[130px] ml-auto"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />
@@ -422,10 +431,9 @@ export function ConfigurationContent({
               </div>
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
-              Deleting this integration will remove the ability to sync users
-              and groups from your IdP to Gannet. If you delete the integration
-              you will need to reconfigure it again to enable the
-              synchronization.
+              Deleting this integration will remove the ability to enforce
+              device compliance from Huntress. If you delete the integration you
+              will need to reconfigure it again.
             </HelpText>
           </div>
           <Button

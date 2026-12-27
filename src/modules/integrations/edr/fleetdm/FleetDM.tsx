@@ -2,11 +2,9 @@ import Button from "@components/Button";
 import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import { useApiCall } from "@utils/api";
-import dayjs from "dayjs";
-import { isEmpty } from "lodash";
 import { HistoryIcon, Settings } from "lucide-react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/fleetdm.png";
 import { useDialog } from "@/contexts/DialogProvider";
@@ -16,11 +14,12 @@ import {
   FleetDMIntegration,
   FleetDMMatchAttributes,
 } from "@/interfaces/EDR";
+import { Group } from "@/interfaces/Group";
 import FleetDMConfiguration from "@/modules/integrations/edr/fleetdm/FleetDMConfiguration";
 import FleetDMSetup from "@/modules/integrations/edr/fleetdm/FleetDMSetup";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { Group } from "@/interfaces/Group";
+import { formatLastSyncedAt } from "@/modules/integrations/syncStatus";
 
 type Props = {
   account: Account;
@@ -39,13 +38,10 @@ export const FleetDM = ({ account }: Props) => {
   } = useIntegrations();
   const integrationRequest = useApiCall<FleetDMIntegration>(
     "/integrations/edr/fleetdm",
+    true,
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const enabled = !!integration?.enabled;
 
   const toggleSwitch = async () => {
     if (!integration?.api_url) return setSetupModal(true);
@@ -112,7 +108,9 @@ export const FleetDM = ({ account }: Props) => {
         account={account}
         open={setupModal}
         onOpenChange={setSetupModal}
-        onSuccess={() => setEnabled(true)}
+        onSuccess={() => {
+          mutate("/integrations/edr/fleetdm");
+        }}
       />
     </>
   );
@@ -125,9 +123,8 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
   const [configModal, setConfigModal] = useState(false);
 
   const lastSync = useMemo(() => {
-    if (isEmpty(config?.last_synced_at)) return "Not synchronized";
-    return "Synced " + dayjs().to(config?.last_synced_at);
-  }, [config]);
+    return formatLastSyncedAt(config?.last_synced_at);
+  }, [config?.last_synced_at]);
 
   return (
     <>

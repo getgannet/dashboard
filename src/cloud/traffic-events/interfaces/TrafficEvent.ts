@@ -54,6 +54,26 @@ export const getTrafficEventCounts = (event: TrafficEvent) => {
   };
 };
 
+/**
+ * Builds a stable, collision-free row ID for a traffic event table row.
+ * Multiple rows can share the same `flow_id` (e.g. reported by both peers or
+ * across time windows), so we prefer `event.id` when provided and otherwise
+ * combine flow metadata with the row index.
+ */
+export const getTrafficEventRowId = (
+  event: Pick<
+    TrafficEvent,
+    "id" | "flow_id" | "reporter_id" | "direction" | "window_start" | "events"
+  >,
+  index: number,
+): string => {
+  if (event.id) return event.id;
+  const timestamp = event.window_start || event.events?.[0]?.timestamp || "";
+  return [event.flow_id, event.reporter_id, event.direction, timestamp, index]
+    .filter((part) => part !== "" && part !== undefined)
+    .join(":");
+};
+
 export interface TrafficEventMachine {
   id: string;
   name: string;

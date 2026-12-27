@@ -91,7 +91,7 @@ export function SetupContent({ onSuccess, account }: ModalProps) {
     true,
   ).post;
 
-  const settingsRequest = useApiCall<Account>("/accounts/" + account.id);
+  const settingsRequest = useApiCall<Account>("/accounts/" + account.id, true);
 
   const [selectedRegion, setSelectedRegion] = useState(
     CrowdStrikeRegionsData[0].value,
@@ -121,40 +121,53 @@ export function SetupContent({ onSuccess, account }: ModalProps) {
   const [staleGraceNewPeers, setStaleGraceNewPeers] = useState(false);
 
   const connect = async () => {
-    await settingsRequest.put({
-      id: account.id,
-      settings: {
-        ...account.settings,
-        peer_login_expiration_enabled:
-          account?.settings?.peer_login_expiration_enabled,
-        peer_login_expiration: account?.settings?.peer_login_expiration,
-        extra: {
-          ...account.settings?.extra,
-          peer_approval_enabled: false,
-        },
-      },
-    });
-    const savedGroups = await saveGroups();
-    const score = parseInt(ztaScore);
+    const shouldDisablePeerApproval =
+      account?.settings?.extra?.peer_approval_enabled === true;
+
+    const setupPromise = (async () => {
+      let peerApprovalDisabled = false;
+      try {
+        if (shouldDisablePeerApproval) {
+          await settingsRequest.put({
+            id: account.id,
+            settings: {
+              ...account.settings,
+              extra: {
+                ...account.settings?.extra,
+                peer_approval_enabled: false,
+              },
+            },
+          });
+          peerApprovalDisabled = true;
+        }
+
+        const savedGroups = await saveGroups();
+        const score = parseInt(ztaScore);
+
+        await falconRequest({
+          client_id: clientId,
+          secret: secret,
+          cloud_id: selectedRegion,
+          groups: savedGroups.map((group) => group.id) || [],
+          zta_score_threshold:
+            ztaEnabled && score > 0 && score <= 100 ? score : 0,
+          sync_interval: Number(syncInterval),
+          stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
+          stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
+        });
+        mutate("/integrations/edr/falcon");
+        onSuccess();
+      } finally {
+        if (peerApprovalDisabled) {
+          mutate("/accounts");
+        }
+      }
+    })();
 
     notify({
       title: "CrowdStrike Integration",
       description: `CrowdStrike was successfully connected to Gannet.`,
-      promise: falconRequest({
-        client_id: clientId,
-        secret: secret,
-        cloud_id: selectedRegion,
-        groups: savedGroups.map((group) => group.id) || [],
-        zta_score_threshold:
-          ztaEnabled && score > 0 && score <= 100 ? score : 0,
-        sync_interval: Number(syncInterval),
-        stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
-        stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
-      }).then(() => {
-        mutate("/accounts");
-        mutate("/integrations/edr/falcon");
-        onSuccess();
-      }),
+      promise: setupPromise,
       loadingMessage: "Setting up integration...",
     });
   };

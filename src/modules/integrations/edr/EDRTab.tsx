@@ -5,11 +5,11 @@ import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
 import { Account } from "@/interfaces/Account";
 import { CrowdStrike } from "@/modules/integrations/edr/crowdstrike/CrowdStrike";
-import { SentinelOne } from "@/modules/integrations/edr/sentinel-one/SentinelOne";
-import { useIntegrations } from "../idp-sync/useIntegrations";
-import { Intune } from "./intune/Intune";
 import { FleetDM } from "@/modules/integrations/edr/fleetdm/FleetDM";
 import { Huntress } from "@/modules/integrations/edr/huntress/Huntress";
+import { SentinelOne } from "@/modules/integrations/edr/sentinel-one/SentinelOne";
+import { Intune } from "./intune/Intune";
+import { useIntegrations } from "./useIntegrations";
 
 type Props = {
   account: Account;

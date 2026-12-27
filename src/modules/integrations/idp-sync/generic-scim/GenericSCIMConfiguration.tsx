@@ -130,7 +130,7 @@ export function ConfigurationContent({
       promise: scimRequest.post({}, `/${config.id}/token`).then((r) => {
         mutate("/integrations/scim-idp");
         setAuthToken(r.auth_token);
-        updateRef([r.auth_token, groupPrefixes, userGroupPrefixes]);
+        updateRef([r.auth_token, connectorId, groupPrefixes, userGroupPrefixes]);
       }),
       loadingMessage: "Updating your auth token...",
     });

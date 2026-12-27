@@ -9,12 +9,19 @@ import { TimerIcon } from "lucide-react";
 
 export const DEFAULT_SYNC_INTERVAL = 1;
 const MAX_SYNC_INTERVAL = 1440;
+export const MIN_LAST_SYNCED_INTERVAL = 24;
 
 export const isValidSyncInterval = (value: string) => {
   const minutes = Number(value);
   return (
     Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_SYNC_INTERVAL
   );
+};
+
+export const isValidLastSyncedInterval = (value: string) => {
+  if (value.trim() === "") return false;
+  const hours = Number(value);
+  return Number.isInteger(hours) && hours >= MIN_LAST_SYNCED_INTERVAL;
 };
 
 type Props = {

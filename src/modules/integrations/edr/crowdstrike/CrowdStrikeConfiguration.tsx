@@ -192,6 +192,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
       : undefined;
   const canSave =
     hasChanges &&
+    groups.length > 0 &&
     !ztaError &&
     isValidSyncInterval(syncInterval) &&
     isValidStaleGrace(staleGraceEnabled, staleGrace);

@@ -1,6 +1,8 @@
 import Button from "@components/Button";
+import HelpText from "@components/HelpText";
 import InlineLink from "@components/InlineLink";
 import { Input } from "@components/Input";
+import { Label } from "@components/Label";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
 import { notify } from "@components/Notification";
 import {
@@ -12,12 +14,14 @@ import { GradientFadedBackground } from "@components/ui/GradientFadedBackground"
 import { Mark } from "@components/ui/Mark";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
-import { cn } from "@utils/helpers";
+import { cn, validator } from "@utils/helpers";
 import {
   ExternalLinkIcon,
+  FolderOpen,
   Globe,
   GlobeIcon,
   KeyRound,
+  Link2,
   PencilLine,
   Repeat,
 } from "lucide-react";
@@ -65,6 +69,16 @@ type ModalProps = {
   onSuccess: () => void;
 };
 
+const CUSTOM_REGION_VALUE = "__custom__";
+const AWS_REGION_RE = /^[a-z0-9-]+$/;
+
+const isValidOptionalEndpoint = (value: string): boolean => {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  return validator.isValidUrl(trimmed);
+};
+
 export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
   const { mutate } = useSWRConfig();
 
@@ -73,13 +87,23 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
     true,
   );
 
-  const s3Regions = AmazonRegions.map((region) => {
-    return {
+  const s3Regions: SelectOption[] = [
+    ...AmazonRegions.map((region) => ({
       label: region.name,
       value: region.code,
       icon: region.icon,
-    } as SelectOption;
-  });
+    })),
+    {
+      label: "Auto (Cloudflare R2 / S3-compatible)",
+      value: "auto",
+      icon: () => <Globe size={14} className={"text-nb-gray-300"} />,
+    },
+    {
+      label: "Custom region...",
+      value: CUSTOM_REGION_VALUE,
+      icon: () => <Globe size={14} className={"text-nb-gray-300"} />,
+    },
+  ];
 
   const iamDashboardURL = "https://console.aws.amazon.com/iam/home";
   const iamDocsURL =
@@ -87,32 +111,52 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
   const s3DashboardURL = "https://console.aws.amazon.com/s3/home";
 
   const [selectedRegion, setSelectedRegion] = useState(s3Regions[0].value);
+  const [customRegion, setCustomRegion] = useState("");
+  const [endpoint, setEndpoint] = useState("");
+  const [prefix, setPrefix] = useState("");
 
-  const changeRegion = (region: string) => {
-    setSelectedRegion(region);
+  const changeRegion = (value: string) => {
+    setSelectedRegion(value);
   };
 
   const [secretKey, setSecretKey] = useState("");
   const [accessKey, setAccessKey] = useState("");
-  const accessKeyPlaceholder = useMemo(exampleAwsAccessKeyId, []);
-  const secretKeyPlaceholder = useMemo(exampleAwsSecretAccessKey, []);
+  const accessKeyPlaceholder = useMemo(() => exampleAwsAccessKeyId(), []);
+  const secretKeyPlaceholder = useMemo(() => exampleAwsSecretAccessKey(), []);
   const [bucketName, setBucketName] = useState("");
-  const [region, setRegion] = useState(s3Regions[0].value);
   const [step, setStep] = useState(1);
   const [name, setName] = useState("Amazon S3");
   const [eventTypes, setEventTypes] = useState<EventType[]>(
     fromApiEventTypes(),
   );
 
+  const effectiveRegion =
+    selectedRegion === CUSTOM_REGION_VALUE
+      ? customRegion.trim()
+      : selectedRegion;
+  const customRegionError =
+    selectedRegion === CUSTOM_REGION_VALUE &&
+    customRegion.trim() !== "" &&
+    !AWS_REGION_RE.test(customRegion.trim())
+      ? "Region may only contain lowercase letters, digits, and hyphens"
+      : undefined;
+  const endpointError = !isValidOptionalEndpoint(endpoint)
+    ? "Enter a valid http:// or https:// endpoint URL"
+    : undefined;
+
   const secretKeyEntered = secretKey.length > 0 && secretKey != "";
   const accessKeyEntered = accessKey.length > 0 && accessKey != "";
-  const bucketNameEntered = bucketName.length > 0 && bucketName != "";
-  const regionEntered = region.length > 0 && region != "";
+  const bucketNameEntered = bucketName.trim().length > 0;
+  const regionEntered =
+    effectiveRegion.length > 0 && AWS_REGION_RE.test(effectiveRegion);
+  const step1Valid = regionEntered && !endpointError;
 
   const dataEntered =
-    secretKeyEntered && accessKeyEntered && bucketNameEntered && regionEntered;
+    secretKeyEntered && accessKeyEntered && bucketNameEntered && step1Valid;
 
   const connect = async () => {
+    const trimmedEndpoint = endpoint.trim();
+    const trimmedPrefix = prefix.trim().replace(/^\/+|\/+$/g, "");
     notify({
       title: "Amazon S3 Integration",
       description: `Amazon S3 was successfully connected to Gannet.`,
@@ -122,8 +166,10 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
           config: {
             access_key: accessKey,
             secret_key: secretKey,
-            bucket_name: bucketName,
-            region: selectedRegion,
+            bucket_name: bucketName.trim(),
+            region: effectiveRegion,
+            ...(trimmedEndpoint ? { endpoint: trimmedEndpoint } : {}),
+            ...(trimmedPrefix ? { prefix: trimmedPrefix } : {}),
           },
           enabled: true,
           event_types: toApiEventTypes(eventTypes),
@@ -178,18 +224,42 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
             options={s3Regions}
             showValues={true}
           />
-          <div className={"mt-3 hidden"}>
+          {selectedRegion === CUSTOM_REGION_VALUE && (
+            <div className={"mt-3"}>
+              <Input
+                type={"text"}
+                className={"w-full"}
+                customPrefix={
+                  <div className={"flex items-center gap-2"}>
+                    <Globe size={16} className={"text-nb-gray-300"} />
+                  </div>
+                }
+                placeholder={"auto or eu-central-1"}
+                value={customRegion}
+                error={customRegionError}
+                onChange={(e) => setCustomRegion(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className={"mt-5"}>
+            <Label>Custom Endpoint URL (optional)</Label>
+            <HelpText>
+              Leave blank for AWS S3, or set an endpoint for S3-compatible
+              storage such as MinIO or Cloudflare R2.
+            </HelpText>
             <Input
               type={"text"}
               className={"w-full"}
               customPrefix={
                 <div className={"flex items-center gap-2"}>
-                  <Globe size={16} className={"text-nb-gray-300"} />
+                  <Link2 size={16} className={"text-nb-gray-300"} />
                 </div>
               }
-              placeholder={"eu-central-1"}
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
+              placeholder={"https://s3.example.com"}
+              value={endpoint}
+              error={endpointError}
+              onChange={(e) => setEndpoint(e.target.value)}
             />
           </div>
 
@@ -234,7 +304,7 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
             </Steps.Step>
             <Steps.Step step={4} line={false}>
               <p className={"font-normal"}>Enter your S3 Bucket name</p>
-              <div className={"mb-4"}>
+              <div className={"mb-4 flex flex-col gap-3"}>
                 <Input
                   type={"text"}
                   className={"w-full"}
@@ -247,6 +317,24 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
                   value={bucketName}
                   onChange={(e) => setBucketName(e.target.value)}
                 />
+                <div>
+                  <Label>Object Key Prefix (optional)</Label>
+                  <HelpText>
+                    Optional path prefix prepended to uploaded event objects.
+                  </HelpText>
+                  <Input
+                    type={"text"}
+                    className={"w-full"}
+                    customPrefix={
+                      <div className={"flex items-center gap-2"}>
+                        <FolderOpen size={16} className={"text-nb-gray-300"} />
+                      </div>
+                    }
+                    placeholder={"gannet/events"}
+                    value={prefix}
+                    onChange={(e) => setPrefix(e.target.value)}
+                  />
+                </div>
               </div>
             </Steps.Step>
           </Steps>
@@ -336,7 +424,7 @@ export function SetupContent({ onSuccess }: Readonly<ModalProps>) {
           <Button
             variant={"primary"}
             className={"w-full"}
-            disabled={!regionEntered}
+            disabled={!step1Valid}
             onClick={() => setStep(2)}
           >
             Continue
