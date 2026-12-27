@@ -13,6 +13,7 @@ import { Mark } from "@components/ui/Mark";
 import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
+import loadConfig from "@utils/config";
 import { cn } from "@utils/helpers";
 import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
 import { isEmpty } from "lodash";
@@ -462,6 +463,12 @@ export function SetupContent({ onSuccess }: ModalProps) {
 export function SetupSSOContent() {
   const [step, setStep] = useState(0);
   const maxSteps = 2;
+  const dashboardOrigin = (
+    typeof window !== "undefined"
+      ? window.location.origin
+      : loadConfig().apiOrigin || ""
+  ).replace(/\/+$/, "");
+  const dashboardHost = dashboardOrigin.replace(/^https?:\/\//, "");
 
   return (
     <ModalContent
@@ -615,9 +622,13 @@ export function SetupSSOContent() {
               <p className={"font-normal"}>
                 Once the Gannet team has enabled the authentication for your
                 account you will receive an email. After that you can visit{" "}
-                <InlineLink href={"https://app.netbird.io"}>
-                  app.netbird.io
-                </InlineLink>{" "}
+                {dashboardOrigin ? (
+                  <InlineLink href={dashboardOrigin}>
+                    {dashboardHost || dashboardOrigin}
+                  </InlineLink>
+                ) : (
+                  "your Gannet dashboard"
+                )}{" "}
                 and authenticate using your Okta’s credentials
               </p>
             </Steps.Step>

@@ -10,6 +10,7 @@ import { Mark } from "@components/ui/Mark";
 import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
+import loadConfig from "@utils/config";
 import { cn } from "@utils/helpers";
 import { isEmpty, trim } from "lodash";
 import {
@@ -69,6 +70,14 @@ export function SetupContent({ onSuccess }: ModalProps) {
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
   const maxSteps = 6;
+  const dashboardOrigin = (
+    typeof window !== "undefined"
+      ? window.location.origin
+      : loadConfig().apiOrigin || ""
+  ).replace(/\/+$/, "");
+  const silentAuthRedirectUri = dashboardOrigin
+    ? `${dashboardOrigin}/nb-silent-auth`
+    : "https://gannet.example.com/nb-silent-auth";
 
   const [clientSecret, setClientSecret] = useState("");
   const [clientId, setClientId] = useState("");
@@ -266,7 +275,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
               },
               {
                 label: "Redirect URI",
-                value: "https://app.netbird.io/silent-auth",
+                value: silentAuthRedirectUri,
               },
             ]}
           />

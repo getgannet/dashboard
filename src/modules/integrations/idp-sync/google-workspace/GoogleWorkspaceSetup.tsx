@@ -303,7 +303,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
               },
               {
                 label: "Service account ID",
-                value: "netbird",
+                value: "gannet",
               },
             ]}
           />
@@ -353,7 +353,7 @@ export function SetupContent({ onSuccess }: ModalProps) {
                   <Mail size={16} className={"text-nb-gray-300"} />
                 </div>
               }
-              placeholder={"netbird@loadtests-347817.iam.gserviceaccount.com"}
+              placeholder={"gannet@my-project.iam.gserviceaccount.com"}
               value={serviceAccountMail}
               onChange={(e) => setServiceAccountMail(e.target.value)}
             />
