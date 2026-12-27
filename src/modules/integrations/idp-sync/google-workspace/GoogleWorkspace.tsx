@@ -3,11 +3,10 @@ import FullTooltip from "@components/FullTooltip";
 import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import useFetchApi, { useApiCall } from "@utils/api";
-import dayjs from "dayjs";
-import { isEmpty } from "lodash";
-import { RefreshCw, Settings } from "lucide-react";
+import { cn } from "@utils/helpers";
+import { AlertCircle, RefreshCw, Settings } from "lucide-react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/google-workspace.png";
 import { usePermissions } from "@/contexts/PermissionsProvider";
@@ -20,6 +19,7 @@ import GoogleWorkspaceConfiguration from "@/modules/integrations/idp-sync/google
 import GoogleWorkspaceSetup from "@/modules/integrations/idp-sync/google-workspace/GoogleWorkspaceSetup";
 import { useIntegrations } from "@/modules/integrations/idp-sync/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
+import { getIdpSyncStatus } from "@/modules/integrations/syncStatus";
 
 export const GoogleWorkspace = () => {
   const { mutate } = useSWRConfig();
@@ -35,13 +35,7 @@ export const GoogleWorkspace = () => {
     "/integrations/google-idp",
   );
 
-  const [enabled, setEnabled] = useState(
-    integration ? integration.enabled : false,
-  );
-
-  useEffect(() => {
-    setEnabled(integration?.enabled ?? false);
-  }, [integration]);
+  const enabled = integration?.enabled ?? false;
 
   const toggleSwitch = async (state: boolean) => {
     if (!integration) return setSetupModal(true);
@@ -60,7 +54,6 @@ export const GoogleWorkspace = () => {
         )
         .then(() => {
           mutate("/integrations/google-idp");
-          setEnabled(state);
         }),
       loadingMessage: "Updating integration...",
     });
@@ -89,7 +82,9 @@ export const GoogleWorkspace = () => {
       <GoogleWorkspaceSetup
         open={setupModal}
         onOpenChange={setSetupModal}
-        onSuccess={() => setEnabled(true)}
+        onSuccess={() => {
+          mutate("/integrations/google-idp");
+        }}
       />
     </>
   );
@@ -120,18 +115,29 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
     });
   };
 
-  const lastSync = useMemo(() => {
-    if (isEmpty(logs)) return "Not synchronized";
-    return "Synced " + dayjs().to(logs?.[0]?.timestamp);
-  }, [logs]);
+  const syncStatus = useMemo(
+    () => getIdpSyncStatus(logs, config.last_synced_at),
+    [logs, config.last_synced_at],
+  );
 
   return (
     <>
       <div className={"flex gap-2"}>
         <FullTooltip
           content={
-            <div className={"text-xs"}>
-              Force synchronization of users and groups
+            <div className={"text-xs max-w-xs"}>
+              {syncStatus.isError && syncStatus.errorMessage ? (
+                <>
+                  <div className={"text-red-400 font-medium"}>
+                    {syncStatus.errorMessage}
+                  </div>
+                  <div className={"mt-1 text-nb-gray-300"}>
+                    Click to retry synchronization of users and groups
+                  </div>
+                </>
+              ) : (
+                "Force synchronization of users and groups"
+              )}
             </div>
           }
           disabled={!config.enabled}
@@ -141,12 +147,19 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
           <Button
             variant={"secondary"}
             size={"xs"}
-            className={"w-full items-center"}
+            className={cn(
+              "w-full items-center",
+              syncStatus.isError && "text-red-400 border-red-500/40",
+            )}
             onClick={forceSync}
             disabled={!config.enabled}
           >
-            <RefreshCw size={14} />
-            {lastSync}
+            {syncStatus.isError ? (
+              <AlertCircle size={14} className={"text-red-400 shrink-0"} />
+            ) : (
+              <RefreshCw size={14} />
+            )}
+            {syncStatus.text}
           </Button>
         </FullTooltip>
 

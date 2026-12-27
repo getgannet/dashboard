@@ -3,11 +3,9 @@ import { notify } from "@components/Notification";
 import { SkeletonIntegration } from "@components/skeletons/SkeletonIntegration";
 import { useApiCall } from "@utils/api";
 import { validator } from "@utils/helpers";
-import dayjs from "dayjs";
-import { isEmpty } from "lodash";
 import { HistoryIcon, Settings } from "lucide-react";
 import * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 import integrationImage from "@/assets/integrations/sentinelone.png";
 import { useDialog } from "@/contexts/DialogProvider";
@@ -17,11 +15,12 @@ import {
   SentinelOneIntegration,
   SentinelOneMatchAttributes,
 } from "@/interfaces/EDR";
+import { Group } from "@/interfaces/Group";
 import SentinelOneConfiguration from "@/modules/integrations/edr/sentinel-one/SentinelOneConfiguration";
 import SentinelOneSetup from "@/modules/integrations/edr/sentinel-one/SentinelOneSetup";
 import { useIntegrations } from "@/modules/integrations/edr/useIntegrations";
 import { IntegrationCard } from "@/modules/integrations/IntegrationCard";
-import { Group } from "@/interfaces/Group";
+import { formatLastSyncedAt } from "@/modules/integrations/syncStatus";
 
 type Props = {
   account: Account;
@@ -40,13 +39,10 @@ export const SentinelOne = ({ account }: Props) => {
   } = useIntegrations();
   const integrationRequest = useApiCall<SentinelOneIntegration>(
     "/integrations/edr/sentinelone",
+    true,
   );
 
-  const [enabled, setEnabled] = useState(!!integration?.enabled);
-
-  useEffect(() => {
-    setEnabled(!!integration?.enabled);
-  }, [integration]);
+  const enabled = !!integration?.enabled;
 
   const toggleSwitch = async () => {
     if (!integration?.api_url) return setSetupModal(true);
@@ -113,7 +109,9 @@ export const SentinelOne = ({ account }: Props) => {
         account={account}
         open={setupModal}
         onOpenChange={setSetupModal}
-        onSuccess={() => setEnabled(true)}
+        onSuccess={() => {
+          mutate("/integrations/edr/sentinelone");
+        }}
       />
     </>
   );
@@ -126,9 +124,8 @@ const ConfigurationButton = ({ config }: ConfigurationProps) => {
   const [configModal, setConfigModal] = useState(false);
 
   const lastSync = useMemo(() => {
-    if (isEmpty(config?.last_synced_at)) return "Not synchronized";
-    return "Synced " + dayjs().to(config?.last_synced_at);
-  }, [config]);
+    return formatLastSyncedAt(config?.last_synced_at);
+  }, [config?.last_synced_at]);
 
   return (
     <>
@@ -208,9 +205,24 @@ export function matchAttributesReducer(
 
 export const isValidSentinelOneApiUrl = (url: string) => {
   if (!url) return false;
-  return (
-    validator.isValidUrl(url) &&
-    (url.endsWith("sentinelone.net") || url.endsWith("sentinelone.net/")) &&
-    url.startsWith("https://")
-  );
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host.endsWith(".sentinelone.net")) return false;
+    const subdomain = host.slice(0, -".sentinelone.net".length);
+    if (!subdomain || subdomain.startsWith(".") || subdomain.endsWith(".")) {
+      return false;
+    }
+    if (
+      (parsed.pathname !== "" && parsed.pathname !== "/") ||
+      parsed.search !== "" ||
+      parsed.hash !== ""
+    ) {
+      return false;
+    }
+    return validator.isValidUrl(url);
+  } catch {
+    return false;
+  }
 };

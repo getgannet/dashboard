@@ -28,6 +28,7 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
@@ -78,6 +79,7 @@ export function ConfigurationContent({
 
   const intuneRequest = useApiCall<IntuneIntegration>(
     "/integrations/edr/intune",
+    true,
   );
 
   const clientSecretPlaceholder = "******************************";
@@ -171,7 +173,8 @@ export function ConfigurationContent({
   ]);
   const canSave =
     hasChanges &&
-    groups.length &&
+    groups.length > 0 &&
+    isValidLastSyncedInterval(lastSyncedInterval) &&
     isValidSyncInterval(syncInterval) &&
     isValidStaleGrace(staleGraceEnabled, staleGrace);
 
@@ -356,6 +359,12 @@ export function ConfigurationContent({
               className={"w-full min-w-[130px] ml-auto"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />
@@ -371,10 +380,9 @@ export function ConfigurationContent({
               </div>
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
-              Deleting this integration will remove the ability to sync users
-              and groups from your IdP to Gannet. If you delete the integration
-              you will need to reconfigure it again to enable the
-              synchronization.
+              Deleting this integration will remove the ability to enforce
+              device compliance from Intune. If you delete the integration you
+              will need to reconfigure it again.
             </HelpText>
           </div>
           <Button

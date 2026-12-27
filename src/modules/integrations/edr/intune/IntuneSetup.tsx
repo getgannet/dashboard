@@ -45,6 +45,7 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
 import azureGrantAdmin from "@/modules/integrations/edr/intune/images/azure-grant-admin-conset.png";
@@ -85,9 +86,10 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
   const { mutate } = useSWRConfig();
   const intuneRequest = useApiCall<IntuneIntegration>(
     "/integrations/edr/intune",
+    true,
   );
 
-  const settingsRequest = useApiCall<Account>("/accounts/" + account.id);
+  const settingsRequest = useApiCall<Account>("/accounts/" + account.id, true);
 
   const [step, setStep] = useState(0);
   const maxSteps = 6;
@@ -118,31 +120,34 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
     (step == 4 && !allEntered) ||
     (step == 5 && groups.length == 0) ||
     (step == 6 &&
-      (!isValidSyncInterval(syncInterval) ||
+      (!isValidLastSyncedInterval(lastSyncedInterval) ||
+        !isValidSyncInterval(syncInterval) ||
         !isValidStaleGrace(staleGraceEnabled, staleGrace)));
 
   const connect = async () => {
-    await settingsRequest.put({
-      id: account.id,
-      settings: {
-        ...account.settings,
-        peer_login_expiration_enabled:
-          account?.settings?.peer_login_expiration_enabled,
-        peer_login_expiration: account?.settings?.peer_login_expiration,
-        extra: {
-          ...account.settings?.extra,
-          peer_approval_enabled: false,
-        },
-      },
-    });
+    const shouldDisablePeerApproval =
+      account?.settings?.extra?.peer_approval_enabled === true;
 
-    const savedGroups = await saveGroups();
+    const setupPromise = (async () => {
+      let peerApprovalDisabled = false;
+      try {
+        if (shouldDisablePeerApproval) {
+          await settingsRequest.put({
+            id: account.id,
+            settings: {
+              ...account.settings,
+              extra: {
+                ...account.settings?.extra,
+                peer_approval_enabled: false,
+              },
+            },
+          });
+          peerApprovalDisabled = true;
+        }
 
-    notify({
-      title: "Intune Integration",
-      description: `Intune was successfully connected to Gannet.`,
-      promise: intuneRequest
-        .post({
+        const savedGroups = await saveGroups();
+
+        await intuneRequest.post({
           secret: clientSecret,
           client_id: clientId,
           tenant_id: tenantId,
@@ -151,12 +156,20 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
           sync_interval: Number(syncInterval),
           stale_grace_minutes: staleGraceEnabled ? Number(staleGrace) : 0,
           stale_grace_new_peers: staleGraceEnabled && staleGraceNewPeers,
-        })
-        .then(() => {
+        });
+        mutate("/integrations/edr/intune");
+        onSuccess();
+      } finally {
+        if (peerApprovalDisabled) {
           mutate("/accounts");
-          mutate("/integrations/edr/intune");
-          onSuccess();
-        }),
+        }
+      }
+    })();
+
+    notify({
+      title: "Intune Integration",
+      description: `Intune was successfully connected to Gannet.`,
+      promise: setupPromise,
       loadingMessage: "Setting up integration...",
     });
   };
@@ -492,6 +505,12 @@ export function SetupContent({ onSuccess, account }: Readonly<ModalProps>) {
               className={"w-full min-w-[130px]"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />

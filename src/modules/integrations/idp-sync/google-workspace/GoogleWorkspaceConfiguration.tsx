@@ -150,6 +150,10 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
     });
   };
 
+  const isIntervalValid =
+    interval === "" ||
+    (Number.isInteger(Number(interval)) && Number(interval) >= 300);
+
   const { hasChanges } = useHasChanges([
     customerID,
     serviceAccountKey,
@@ -266,10 +270,16 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
               <Input
                 maxWidthClass={"max-w-[400px]"}
                 placeholder={"300"}
-                min={1}
+                min={300}
                 max={99999}
                 value={interval}
                 type={"number"}
+                error={
+                  isIntervalValid
+                    ? undefined
+                    : "Must be a whole number of at least 300 seconds"
+                }
+                errorTooltip={true}
                 onChange={(e) => setInterval(e.target.value)}
                 customPrefix={
                   <RefreshCw size={16} className={"text-nb-gray-300"} />
@@ -353,7 +363,7 @@ export function ConfigurationContent({ onSuccess, config }: ModalProps) {
         <Button
           variant={"primary"}
           className={"w-full"}
-          disabled={!hasChanges}
+          disabled={!hasChanges || !isIntervalValid}
           onClick={updateIntegration}
         >
           Save

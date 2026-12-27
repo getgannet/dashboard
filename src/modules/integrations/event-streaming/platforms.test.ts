@@ -30,6 +30,21 @@ describe("streamTarget", () => {
     ).toBe("****");
   });
 
+  it("formats S3 bucket targets with and without a prefix", () => {
+    expect(
+      streamTarget({
+        platform: "s3",
+        config: config({ bucket_name: "audit-logs" }),
+      }),
+    ).toBe("s3://audit-logs");
+    expect(
+      streamTarget({
+        platform: "s3",
+        config: config({ bucket_name: "audit-logs", prefix: "/gannet/events/" }),
+      }),
+    ).toBe("s3://audit-logs/gannet/events");
+  });
+
   it("skips missing Firehose parts", () => {
     expect(
       streamTarget({

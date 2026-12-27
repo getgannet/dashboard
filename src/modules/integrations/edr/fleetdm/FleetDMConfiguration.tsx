@@ -44,6 +44,7 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
 import { matchAttributesReducer } from "@/modules/integrations/edr/fleetdm/FleetDM";
@@ -96,6 +97,7 @@ export function ConfigurationContent({
 
   const integrationRequest = useApiCall<FleetDMIntegration>(
     "/integrations/edr/fleetdm",
+    true,
   );
 
   const [apiUrl, setApiUrl] = useState(config.api_url);
@@ -197,8 +199,9 @@ export function ConfigurationContent({
   ]);
   const canSave =
     hasChanges &&
-    groups.length &&
+    groups.length > 0 &&
     urlError === "" &&
+    isValidLastSyncedInterval(lastSyncedInterval) &&
     isValidSyncInterval(syncInterval) &&
     isValidStaleGrace(staleGraceEnabled, staleGrace);
 
@@ -338,6 +341,12 @@ export function ConfigurationContent({
               className={"w-full min-w-[130px] ml-auto"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />

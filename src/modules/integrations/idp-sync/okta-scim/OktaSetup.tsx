@@ -14,6 +14,7 @@ import { MinimalList } from "@components/ui/MinimalList";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { useApiCall } from "@utils/api";
 import { cn } from "@utils/helpers";
+import { getScimBaseUrl, isAuth0 } from "@utils/netbird";
 import { isEmpty } from "lodash";
 import {
   Box,
@@ -27,15 +28,16 @@ import {
   Shield,
   UserCircle,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
+import React, { useEffect, useRef, useState } from "react";
+import Skeleton from "react-loading-skeleton";
 import integrationImage from "@/assets/integrations/okta.png";
+import { useEmbeddedIdentityProviders } from "@/hooks/useEmbeddedIdentityProviders";
 import { OktaIntegration } from "@/interfaces/IdentityProvider";
+import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/EmbeddedIdentityProviderSelect";
 import oktaGroupsAssignments from "@/modules/integrations/idp-sync/okta-scim/images/okta-groups-assignments.png";
 import oktaSCIMToApp from "@/modules/integrations/idp-sync/okta-scim/images/okta-scim-to-app-sync-enabled.png";
 import oktaSSO from "@/modules/integrations/idp-sync/okta-scim/images/okta-sso-configuration.png";
 import oktaSyncGroups from "@/modules/integrations/idp-sync/okta-scim/images/okta-sync-groups.png";
-import { EmbeddedIdentityProviderSelect } from "@/modules/integrations/idp-sync/EmbeddedIdentityProviderSelect";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
 import { useEnterpriseConnections } from "@/modules/integrations/sso/useEnterpriseConnections";
 
@@ -46,56 +48,10 @@ type Props = {
 };
 
 export default function OktaSetup({ open, onOpenChange, onSuccess }: Props) {
-  const [authToken, setAuthToken] = useState("");
-  const [connectorId, setConnectorId] = useState("");
-  const { oktaConnection } = useEnterpriseConnections();
-
-  const integrationsRequest = useApiCall<OktaIntegration[]>(
-    "/integrations/okta-scim-idp",
-  );
-
-  const authTokenRequest = useApiCall<OktaIntegration>(
-    "/integrations/okta-scim-idp",
-    true,
-  ).post;
-
-  useEffect(() => {
-    if (!open) return;
-    if (!oktaConnection) return;
-    const getAuthToken = async () => {
-      const integration = await integrationsRequest.get();
-      if (!isEmpty(integration)) {
-        const integrationId = integration[0].id;
-        if (authToken != "") return authToken;
-        const okta = await authTokenRequest(
-          {
-            connection_name: oktaConnection.name,
-          },
-          `/${integrationId}/token`,
-        );
-        if (!okta) return "";
-        return okta.auth_token;
-      } else {
-        const okta = await authTokenRequest({
-          connection_name: oktaConnection.name,
-          ...(connectorId ? { connector_id: connectorId } : {}),
-        });
-        if (!okta) return "";
-        return okta.auth_token;
-      }
-    };
-
-    getAuthToken().then((t) => setAuthToken(t));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       {open && (
         <SetupContent
-          authToken={authToken}
-          connectorId={connectorId}
-          onConnectorIdChange={setConnectorId}
           onSuccess={() => {
             onOpenChange(false);
             onSuccess && onSuccess();
@@ -108,20 +64,69 @@ export default function OktaSetup({ open, onOpenChange, onSuccess }: Props) {
 
 type ModalProps = {
   onSuccess: () => void;
-  authToken: string;
-  connectorId?: string;
-  onConnectorIdChange?: (value: string) => void;
 };
 
-export function SetupContent({
-  onSuccess,
-  authToken,
-  connectorId = "",
-  onConnectorIdChange,
-}: ModalProps) {
+export function SetupContent({ onSuccess }: ModalProps) {
   const { isEmbeddedIdPEnabled } = useEmbeddedIdentityProviders();
   const [step, setStep] = useState(isEmbeddedIdPEnabled ? -1 : 0);
+  const [authToken, setAuthToken] = useState("");
+  const [connectorId, setConnectorId] = useState("");
+  const { oktaConnection } = useEnterpriseConnections();
+  const tokenRequestedRef = useRef(false);
   const maxSteps = 5;
+
+  const integrationsRequest = useApiCall<OktaIntegration[]>(
+    "/integrations/okta-scim-idp",
+    true,
+  );
+
+  const authTokenRequest = useApiCall<OktaIntegration>(
+    "/integrations/okta-scim-idp",
+    true,
+  ).post;
+
+  useEffect(() => {
+    if (step !== 2 || authToken !== "" || tokenRequestedRef.current) return;
+    if (isAuth0() && !oktaConnection) return;
+
+    tokenRequestedRef.current = true;
+    const connectionName = oktaConnection?.name ?? "";
+
+    const getAuthToken = async () => {
+      const integration = await integrationsRequest.get();
+      if (!isEmpty(integration)) {
+        const integrationId = integration[0].id;
+        const okta = await authTokenRequest(
+          {
+            connection_name: connectionName,
+          },
+          `/${integrationId}/token`,
+        );
+        if (!okta) return "";
+        return okta.auth_token;
+      } else {
+        const okta = await authTokenRequest({
+          connection_name: connectionName,
+          ...(connectorId ? { connector_id: connectorId } : {}),
+        });
+        if (!okta) return "";
+        return okta.auth_token;
+      }
+    };
+
+    getAuthToken()
+      .then((t) => {
+        if (t) {
+          setAuthToken(t);
+        } else {
+          tokenRequestedRef.current = false;
+        }
+      })
+      .catch(() => {
+        tokenRequestedRef.current = false;
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, authToken, oktaConnection, connectorId]);
 
   return (
     <ModalContent
@@ -166,10 +171,10 @@ export function SetupContent({
         }
       />
 
-      {step === -1 && onConnectorIdChange && (
+      {step === -1 && (
         <EmbeddedIdentityProviderSelect
           value={connectorId}
-          onChange={onConnectorIdChange}
+          onChange={setConnectorId}
           location="setup"
           filterByType={["okta"]}
         />
@@ -283,11 +288,23 @@ export function SetupContent({
             </Steps.Step>
             <Steps.Step step={3}>
               <p className={"font-normal"}>
-                Opt to <Mark>Enable API integration</Mark> and insert this token
-                into the <Mark>API Token</Mark> field
+                Opt to <Mark>Enable API integration</Mark> and enter your SCIM
+                base URL and API token below
               </p>
               <MinimalList
-                data={[{ label: "Authorization (Bearer)", value: authToken }]}
+                data={[
+                  { label: "Base URL", value: getScimBaseUrl() },
+                  {
+                    label: "Authorization (Bearer)",
+                    value:
+                      authToken === "" ? (
+                        <Skeleton height={17} width={200} />
+                      ) : (
+                        authToken
+                      ),
+                    noCopy: authToken === "",
+                  },
+                ]}
               />
             </Steps.Step>
             <Steps.Step step={4} line={false}>

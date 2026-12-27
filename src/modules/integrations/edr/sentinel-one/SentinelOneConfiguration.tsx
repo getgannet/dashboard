@@ -44,9 +44,13 @@ import {
 import {
   DEFAULT_SYNC_INTERVAL,
   EDRSyncIntervalInput,
+  isValidLastSyncedInterval,
   isValidSyncInterval,
 } from "@/modules/integrations/edr/EDRSyncIntervalInput";
-import { matchAttributesReducer } from "@/modules/integrations/edr/sentinel-one/SentinelOne";
+import {
+  isValidSentinelOneApiUrl,
+  matchAttributesReducer,
+} from "@/modules/integrations/edr/sentinel-one/SentinelOne";
 import { SentinelOneMatchSettings } from "@/modules/integrations/edr/sentinel-one/SentinelOneMatchSettings";
 import SentinelOneUrlInput from "@/modules/integrations/edr/sentinel-one/SentinelOneUrlInput";
 import { IntegrationModalHeader } from "@/modules/integrations/IntegrationModalHeader";
@@ -97,6 +101,7 @@ export function ConfigurationContent({
 
   const integrationRequest = useApiCall<SentinelOneIntegration>(
     "/integrations/edr/sentinelone",
+    true,
   );
 
   const [apiUrl, setApiUrl] = useState(config.api_url);
@@ -190,7 +195,9 @@ export function ConfigurationContent({
   ]);
   const canSave =
     hasChanges &&
-    groups.length &&
+    groups.length > 0 &&
+    isValidSentinelOneApiUrl(apiUrl) &&
+    isValidLastSyncedInterval(lastSyncedInterval) &&
     isValidSyncInterval(syncInterval) &&
     isValidStaleGrace(staleGraceEnabled, staleGrace);
 
@@ -326,6 +333,12 @@ export function ConfigurationContent({
               className={"w-full min-w-[130px] ml-auto"}
               value={lastSyncedInterval}
               type={"number"}
+              error={
+                isValidLastSyncedInterval(lastSyncedInterval)
+                  ? undefined
+                  : "Must be a whole number of at least 24 hours"
+              }
+              errorTooltip={true}
               onChange={(e) => setLastSyncedInterval(e.target.value)}
               customSuffix={"Hours"}
             />
@@ -399,10 +412,9 @@ export function ConfigurationContent({
               </div>
             </Label>
             <HelpText className={"max-w-lg mt-2"}>
-              Deleting this integration will remove the ability to sync users
-              and groups from your IdP to Gannet. If you delete the integration
-              you will need to reconfigure it again to enable the
-              synchronization.
+              Deleting this integration will remove the ability to enforce
+              device compliance from SentinelOne. If you delete the integration
+              you will need to reconfigure it again.
             </HelpText>
           </div>
           <Button

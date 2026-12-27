@@ -16,8 +16,8 @@ import {
   TableFiltersButton,
 } from "@components/table/TableFilters";
 import GetStartedTest from "@components/ui/GetStartedTest";
-import useFetchApi from "@utils/api";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import useFetchApi from "@utils/api";
 import dayjs from "dayjs";
 import { ArrowLeftRightIcon, ExternalLinkIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -25,6 +25,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import {
   getTrafficEventCounts,
+  getTrafficEventRowId,
   TrafficEvent,
   TrafficEventDirection,
   TrafficEventType,
@@ -241,11 +242,13 @@ export default function TrafficEventsTable({
   } = useServerPagination<TrafficEvent[]>();
 
   // `data` may resolve to a non-array (e.g. an error body) on locked /
-  // self-hosted deployments; guard so `.map` never throws. Rows are keyed by
-  // flow_id.
+  // self-hosted deployments; guard so `.map` never throws.
   const events = useMemo(() => {
     if (!Array.isArray(data)) return undefined;
-    return data.map((event) => ({ ...event, id: event.flow_id }));
+    return data.map((event, index) => ({
+      ...event,
+      id: getTrafficEventRowId(event, index),
+    }));
   }, [data]);
 
   const [sorting, setSorting] = useState<SortingState>([
