@@ -207,6 +207,7 @@ interface DataTableProps<TData, TValue> {
   showSearchAndFilters?: boolean;
   rightSide?: (table: TanStackTable<TData>) => React.ReactNode;
   manualPagination?: boolean;
+  manualSorting?: boolean;
   manualFiltering?: boolean;
   manualColumnFiltering?: boolean;
   showHeader?: boolean;
@@ -290,6 +291,7 @@ export function DataTable<TData, TValue>({
   searchClassName,
   rightSide,
   manualPagination = false,
+  manualSorting,
   manualFiltering = false,
   manualColumnFiltering = false,
   showHeader = true,
@@ -418,7 +420,7 @@ export function DataTable<TData, TValue>({
     autoResetAll: false,
     autoResetExpanded: false,
     manualPagination: manualPagination,
-    manualSorting: serverSidePagination,
+    manualSorting: manualSorting ?? serverSidePagination,
     manualFiltering: manualFiltering || manualColumnFiltering,
     pageCount: pageCount,
     state: {

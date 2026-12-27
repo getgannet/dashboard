@@ -68,6 +68,26 @@ describe("DataTable server-side pagination", () => {
       pageSize: 25,
     });
   });
+
+  it("allows client-side sorting with serverSidePagination when manualSorting is false", () => {
+    const data = [{ id: "b" }, { id: "a" }, { id: "c" }];
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data}
+        serverSidePagination
+        manualSorting={false}
+        sorting={[{ id: "id", desc: false }]}
+        showSearchAndFilters={false}
+        keepStateInLocalStorage={false}
+      />,
+    );
+
+    const renderedIds = Array.from(
+      container.querySelectorAll("tbody tr td"),
+    ).map((td) => td.textContent);
+    expect(renderedIds).toEqual(["a", "b", "c"]);
+  });
 });
 
 describe("DataTable saved pagination", () => {

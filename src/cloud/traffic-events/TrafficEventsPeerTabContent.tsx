@@ -27,6 +27,7 @@ import { Suspense, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 import { useSWRConfig } from "swr";
 import {
+  getTrafficEventCounts,
   getTrafficEventRowId,
   TrafficEvent,
   TrafficEventDirection,
@@ -169,11 +170,16 @@ export const TrafficEventsPeerTabContent = () => {
   };
 
   const hasActiveFilters = (): boolean => {
-    return searchQuery !== "" || !isEqual(dateRange, defaultDateRange);
+    return (
+      searchQuery !== "" ||
+      trafficType !== defaultDirection ||
+      !isEqual(dateRange, defaultDateRange)
+    );
   };
 
   const resetAllFilters = () => {
     setSearchQuery("");
+    setTrafficType(defaultDirection);
     setDateRange(defaultDateRange);
     setPage(1);
 
@@ -350,7 +356,12 @@ const TrafficEventsPeerDetailTable = ({
       inset={false}
       rowClassName={"data-[accordion=opened]:!border-b-transparent"}
       renderExpandedRow={(e) => {
-        if (e.events.length < 2) return undefined;
+        const { isAggregated } = getTrafficEventCounts(e);
+        if (isAggregated) {
+          if (!e.policy?.id) return undefined;
+          return <TrafficEventsDetailRow event={e} className={"ml-[11px]"} />;
+        }
+        if ((e.events?.length ?? 0) < 2) return undefined;
         return <TrafficEventsDetailRow event={e} className={"ml-[11px]"} />;
       }}
       tableClassName={"mt-0"}

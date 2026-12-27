@@ -74,7 +74,7 @@ export const streamTarget = (
     case "generic_http":
       return config.url;
     case "datadog":
-      return host(config.api_url);
+      return host(config.api_url) || config.site || config.region || undefined;
     case "s3": {
       if (!config.bucket_name) return undefined;
       const prefix = config.prefix?.replace(/^\/+|\/+$/g, "");
@@ -84,8 +84,9 @@ export const streamTarget = (
     }
     case "firehose":
       return (
-        [config.region, config.stream_name].filter(Boolean).join(" / ") ||
-        undefined
+        [config.region, config.stream_name || config.delivery_stream_name]
+          .filter(Boolean)
+          .join(" / ") || undefined
       );
   }
 };

@@ -2,7 +2,6 @@ import Button from "@components/Button";
 import { Callout } from "@components/Callout";
 import InlineLink from "@components/InlineLink";
 import { Modal, ModalContent, ModalFooter } from "@components/modal/Modal";
-import { notify } from "@components/Notification";
 import Steps from "@components/Steps";
 import { GradientFadedBackground } from "@components/ui/GradientFadedBackground";
 import { Mark } from "@components/ui/Mark";
@@ -113,33 +112,13 @@ export function SetupContent({
     true,
   );
 
-  const finishSetup = async () => {
+  const finishSetup = () => {
     if (integrationId === "") {
       onClose();
       return;
     }
-    notify({
-      title: `${name} Integration`,
-      description: `${name} was successfully set up`,
-      promise: integrationRequest
-        .put(
-          {
-            group_prefixes: groupPrefixes
-              ? groupPrefixes.filter((prefix) => trim(prefix) !== "")
-              : [],
-            user_group_prefixes: userGroupPrefixes
-              ? userGroupPrefixes.filter((prefix) => trim(prefix) !== "")
-              : [],
-            provider: scimProvider,
-          },
-          `/${integrationId}`,
-        )
-        .then(() => {
-          mutate("/integrations/scim-idp");
-          onSuccess();
-        }),
-      loadingMessage: "Setting up integration...",
-    });
+    mutate("/integrations/scim-idp");
+    onSuccess();
   };
 
   useEffect(() => {

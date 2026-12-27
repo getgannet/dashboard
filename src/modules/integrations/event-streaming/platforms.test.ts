@@ -30,6 +30,27 @@ describe("streamTarget", () => {
     ).toBe("****");
   });
 
+  it("falls back to Datadog site and region when api_url is unset", () => {
+    expect(
+      streamTarget({
+        platform: "datadog",
+        config: config({ site: "datadoghq.eu", region: "eu1" }),
+      }),
+    ).toBe("datadoghq.eu");
+    expect(
+      streamTarget({
+        platform: "datadog",
+        config: config({ region: "us1" }),
+      }),
+    ).toBe("us1");
+    expect(
+      streamTarget({
+        platform: "datadog",
+        config: config({}),
+      }),
+    ).toBeUndefined();
+  });
+
   it("formats S3 bucket targets with and without a prefix", () => {
     expect(
       streamTarget({
@@ -45,13 +66,28 @@ describe("streamTarget", () => {
     ).toBe("s3://audit-logs/gannet/events");
   });
 
-  it("skips missing Firehose parts", () => {
+  it("skips missing Firehose parts and falls back to delivery_stream_name", () => {
     expect(
       streamTarget({
         platform: "firehose",
         config: config({ stream_name: "flows" }),
       }),
     ).toBe("flows");
+    expect(
+      streamTarget({
+        platform: "firehose",
+        config: config({
+          region: "eu-central-1",
+          delivery_stream_name: "audit-delivery",
+        }),
+      }),
+    ).toBe("eu-central-1 / audit-delivery");
+    expect(
+      streamTarget({
+        platform: "firehose",
+        config: config({ delivery_stream_name: "audit-delivery" }),
+      }),
+    ).toBe("audit-delivery");
     expect(
       streamTarget({ platform: "firehose", config: config({}) }),
     ).toBeUndefined();
