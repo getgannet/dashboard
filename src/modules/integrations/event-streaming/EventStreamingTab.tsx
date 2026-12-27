@@ -1,42 +1,46 @@
 import InlineLink from "@components/InlineLink";
 import Paragraph from "@components/Paragraph";
 import * as Tabs from "@radix-ui/react-tabs";
+import useFetchApi from "@utils/api";
 import { ExternalLinkIcon } from "lucide-react";
 import React from "react";
-import Firehose from "@/modules/integrations/event-streaming/amazon/firehose/Firehose";
-import S3 from "@/modules/integrations/event-streaming/amazon/s3/S3";
-import Datadog from "@/modules/integrations/event-streaming/datadog/Datadog";
-import GenericHTTP from "@/modules/integrations/event-streaming/generic-http/GenericHTTP";
+import { usePermissions } from "@/contexts/PermissionsProvider";
+import { EventStream } from "@/interfaces/EventStream";
+import EventStreamingProviders from "@/modules/integrations/event-streaming/EventStreamingProviders";
 
 export default function EventStreamingTab() {
+  const { permission } = usePermissions();
+  const { data } = useFetchApi<EventStream[]>(
+    "/integrations/event-streaming",
+    false,
+    false,
+    permission.event_streaming.read,
+  );
+
   return (
     <Tabs.Content value={"event-streaming"}>
       <div className={"p-default py-6"}>
-        <h1>Event Streaming</h1>
-        <Paragraph>
-          Event Streaming allows you to stream Gannet&apos;s audit & traffic
-          events to different third-party services.
-        </Paragraph>
-        <Paragraph>
-          <InlineLink
-            href={"https://docs.netbird.io/how-to/activity-event-streaming"}
-            target={"_blank"}
-          >
-            Learn more
-            <ExternalLinkIcon size={12} />
-          </InlineLink>
-        </Paragraph>
-
-        <div
-          className={
-            "gap-6 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr"
+        <EventStreamingProviders
+          data={data}
+          intro={
+            <div>
+              <h1>Event Streaming</h1>
+              <Paragraph>
+                Stream Gannet audit and traffic events to the third-party
+                services you already use.{" "}
+                <InlineLink
+                  href={
+                    "https://docs.netbird.io/how-to/activity-event-streaming"
+                  }
+                  target={"_blank"}
+                >
+                  Learn more
+                  <ExternalLinkIcon size={12} />
+                </InlineLink>
+              </Paragraph>
+            </div>
           }
-        >
-          <Datadog />
-          <S3 />
-          <Firehose />
-          <GenericHTTP />
-        </div>
+        />
       </div>
     </Tabs.Content>
   );

@@ -57,12 +57,11 @@ export default function NetworkTrafficPage() {
         page="Traffic Events"
         hasAccess={permission.traffic_events.read}
       >
-        <EventStreamingCard />
+        <EventStreamingCard eventType={"network_traffic"} />
         <PeersProvider>
           <ServerPaginationProvider
             key={linkedSearch}
             url={"/events/network-traffic"}
-            defaultPageSize={10}
             defaultFilters={defaultFilters}
             initialSearch={linkedSearch}
           >

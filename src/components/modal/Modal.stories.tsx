@@ -41,9 +41,8 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useEffect } from "react";
-import { screen } from "storybook/test";
 import DialogProvider, { useDialog } from "@/contexts/DialogProvider";
-import { waitForOverlay } from "@/storybook/components";
+import { clickOpen, waitForOverlay } from "@/storybook/components";
 
 /* Modals render open from the start (controlled `open`), so no play
    function is needed; the overlay covers the whole viewport. */
@@ -125,9 +124,8 @@ export const Default: StoryObj = {
 
 export const BesideAssistantPanel: StoryObj = {
   render: () => <BesideAssistant />,
-  play: async () => {
-    await screen.findByRole("button", { name: "Open modal" });
-  },
+  // Starts closed, so the shared play function would wait for a dialog in vain.
+  play: clickOpen(/open modal/i, "[role=dialog]"),
 };
 
 function BesideAssistant() {
